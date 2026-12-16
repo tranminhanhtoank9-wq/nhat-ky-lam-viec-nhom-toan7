@@ -451,7 +451,7 @@ async function renderStudent(){
     </aside>
     <main>
       <div class="top"><div><div class="muted small">Luồng học sinh · ${esc(D.me||"")}</div><h1>${esc(g.cls)} · Nhóm ${g.no} · Giai đoạn ${ST.week}</h1></div>
-        <div class="acts"><span class="save" id="saveState"></span><button class="btn sm" id="reload">Làm mới</button></div></div>
+        <div class="acts"><span class="save" id="saveState"></span><button class="btn sm" id="bkS" title="Tải toàn bộ dữ liệu của nhóm về máy (Excel)">⬇ Tải dữ liệu nhóm</button><button class="btn sm" id="reload">Làm mới</button></div></div>
       ${D.me===g.secretary?"":`<div class="rolenote">Em là <b>${esc(roleOf(g,D.me))}</b>. Thư kí <b>${esc(g.secretary||"chưa có")}</b> ghi nhật kí và phân công công việc; em xem nhật kí, góp ý trực tiếp với thư kí và làm phần đánh giá chéo.${D.me===g.leader?` Nhóm trưởng đổi thư kí hoặc sửa thành viên ở tab <b>Nhóm của em</b>.`:""}</div>`}
       ${infoCard(g,D.me===g.secretary)}
       ${stageChips(D.weeks,["peer","team","docs"].includes(ST.tab))}
@@ -459,7 +459,7 @@ async function renderStudent(){
       <div id="pane"></div>
     </main>
   </div>`;
-  $("#out").onclick=logout;$("#reload").onclick=()=>renderStudent();
+  $("#out").onclick=logout;$("#reload").onclick=()=>renderStudent();$("#bkS").onclick=()=>backupStudent();
   document.querySelectorAll(".weeks button").forEach(b=>b.onclick=()=>{ST.week=+b.dataset.w;renderStudent()});
   document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{ST.tab=b.dataset.tab;renderStudent()});
   bindInfo(D.me===g.secretary);
@@ -642,14 +642,14 @@ async function renderTeacher(){
       <button class="gbtn ${!ST.gid?"on":""}" id="tBoard"><b>Tổng quan lớp ${esc(ST.cls)}</b><span>Tiến độ 8 nhóm theo giai đoạn</span></button>
       <div class="lbl">Nhóm · giai đoạn ${ST.week}</div>
       ${CD.map(g=>{const p=progress(weekData(g.weeks,ST.week).data);const help=(weekData(g.weeks,ST.week).data.help||"").trim();return `<button class="gbtn ${ST.gid===g.id?"on":""}" data-g="${esc(g.id)}"><b><span style="font-size:14px;opacity:1">Nhóm ${g.no}</span><span>${help?"🙋 ":""}${p}%</span></b><span>${esc(g.topic||"Chưa có tên đề tài")}</span><div class="bar"><i style="width:${p}%"></i></div></button>`}).join("")}
-      <div style="flex:1"></div><button class="btn sm" id="tAcc">Tài khoản GV</button><button class="btn sm" id="out">Đăng xuất</button>
+      <div style="flex:1"></div><button class="btn sm" id="bkT" title="Tải toàn bộ dữ liệu 7 lớp về máy (Excel)">⬇ Tải sao lưu dữ liệu</button><button class="btn sm" id="tAcc">Tài khoản GV</button><button class="btn sm" id="out">Đăng xuất</button>
     </aside>
     <main id="tMain"></main>
   </div>`;
   $("#out").onclick=logout;
   $("#tCls").onchange=e=>{ST.cls=e.target.value;S.set("tcls",ST.cls);ST.gid=null;renderTeacher()};
   $("#tBoard").onclick=()=>{ST.gid=null;ST.acc=false;renderTeacher()};
-  $("#tAcc").onclick=()=>{ST.acc=true;renderAccounts()};
+  $("#tAcc").onclick=()=>{ST.acc=true;renderAccounts()};$("#bkT").onclick=()=>backupTeacher();
   document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ST.gid=b.dataset.g;ST.acc=false;renderTeacher()});
   ST.acc?renderAccounts():ST.gid?renderTeacherGroup():renderBoard();
 }
@@ -767,6 +767,45 @@ async function exportCSV(cls,gid){
   const lrows=[["Lớp","Nhóm","Tên tài liệu","Link","Ghi chú","Người thêm","Thời gian"]];
   (X.links||[]).filter(l=>ids.has(l.group_id)).forEach(l=>{const g=G.find(x=>x.id===l.group_id);lrows.push([g.cls,g.no,l.title,l.url,l.note||"",l.added_by||"",fmtTime(l.at)])});
   const tag=gid||cls||"tat-ca";dl(`nhat-ki-${tag}.csv`,csv(rows));setTimeout(()=>dl(`danh-gia-cheo-${tag}.csv`,csv(rrows)),400);if(lrows.length>1)setTimeout(()=>dl(`tai-lieu-nhom-${tag}.csv`,csv(lrows)),800);
+}
+
+/* ---------- Sao lưu dữ liệu (Excel) ---------- */
+function loadXLSX(){if(window.XLSX)return Promise.resolve(window.XLSX);return new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";sc.onload=()=>ok(window.XLSX);sc.onerror=()=>no(new Error("XLSX"));document.head.appendChild(sc)})}
+const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}`};
+function flatV(v){return Array.isArray(v)?v.map(x=>typeof x==="object"&&x?Object.values(x).filter(Boolean).join(" | "):x).join(" ; "):(v??"")}
+const JKEYS=()=>["status","link",...WEEKS.flatMap(w=>w.prompts.map(p=>p[0])).filter((v,i,a)=>a.indexOf(v)===i),"goals","tasks","discussed","decisions","difficulties","checks","ai","help"];
+function journalSheet(groups,weekOf,withScores){
+  const keys=JKEYS();
+  const head=["Lớp","Nhóm","Giai đoạn","Tên giai đoạn","Khoá","Tiến độ %","Cập nhật lúc",...keys.map(k=>SECTION[k]||k),...(withScores?[...RUBRIC.map(r=>"GV: "+r[1]),"Tổng /16"]:[]),"GV: làm tốt","GV: cần cải thiện","GV: ưu tiên","GV nhận xét"];
+  const rows=[head];
+  groups.forEach(g=>WEEKS.forEach(w=>{const wk=weekOf(g,w.n);if(!wk)return;const d={...(wk.data||{}),__w:w.n},t=wk.teacher||{},sc=t.scores||{};
+    rows.push([g.cls,g.no,w.n,w.title,wk.locked?"Đã khoá":"",progress(d),fmtTime(wk.updated_at),...keys.map(k=>flatV(d[k])),...(withScores?[...RUBRIC.map(r=>sc[r[0]]??""),RUBRIC.reduce((s,r)=>s+(+sc[r[0]]||0),0)]:[]),t.good||"",t.improve||"",t.next||"",t.by||""])}));
+  return rows}
+function groupSheet(groups,withPin){return [["Lớp","Nhóm","Đề tài","Câu hỏi khảo sát","Nhóm trưởng","Thư kí","Thành viên",...(withPin?["Mã nhóm"]:[])],...groups.map(g=>[g.cls,g.no,g.topic||"",g.question||"",g.leader||"",g.secretary||"",(g.members||[]).join(", "),...(withPin?[g.pin||""]:[])])]}
+function linkSheet(links,gOf){return [["Lớp","Nhóm","Tên tài liệu","Link","Ghi chú","Người thêm","Thời gian"],...links.map(l=>{const g=gOf(l.group_id)||{};return [g.cls||"",g.no||"",l.title,l.url,l.note||"",l.added_by||"",fmtTime(l.at)]})]}
+function reviewSheet(reviews,gOf){return [["Lớp","Nhóm","Người chấm","Người được chấm",...PEER.map(p=>p[1]),"Nhận xét"],...reviews.filter(r=>r.week===0||r.week==null).map(r=>{const g=gOf(r.group_id)||{};return [g.cls||"",g.no||"",r.evaluator,r.evaluatee,...PEER.map(p=>(r.scores||{})[p[0]]??""),r.comment||""]})]}
+async function saveBook(name,sheets){
+  try{const X=await loadXLSX();const wb=X.utils.book_new();
+    sheets.forEach(([n,rows])=>{const ws=X.utils.aoa_to_sheet(rows);ws["!cols"]=rows[0].map((h,i)=>({wch:Math.min(60,Math.max(10,...rows.slice(0,50).map(r=>String(r[i]??"").length)))}));X.utils.book_append_sheet(wb,ws,n.slice(0,31))});
+    X.writeFile(wb,name+".xlsx");toast("Đã tải tệp Excel sao lưu");}
+  catch(e){const csv=R=>"\ufeff"+R.map(r=>r.map(x=>`"${String(x??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+    sheets.forEach(([n,rows],i)=>setTimeout(()=>{const el=document.createElement("a");el.href=URL.createObjectURL(new Blob([csv(rows)],{type:"text/csv"}));el.download=`${name}_${n}.csv`;document.body.appendChild(el);el.click();el.remove()},i*400));
+    toast("Không tải được thư viện Excel, đã tải các tệp CSV thay thế");}
+}
+async function backupStudent(){
+  const a=auth();try{await loadGroup(a.group)}catch(e){return toast(errText(e))}
+  const D=ST.data,g=D.group,gOf=()=>g;
+  const mine=[["Người chấm","Người được chấm",...PEER.map(p=>p[1]),"Nhận xét"],...(D.reviews||[]).filter(r=>r.week===0).map(r=>[r.evaluator,r.evaluatee,...PEER.map(p=>(r.scores||{})[p[0]]??""),r.comment||""])];
+  const p=D.peer||{};const peer=[["Đã chấm","Cần chấm","Đủ chưa","Điểm TB của em",...PEER.map(x=>x[1])],[p.done??"",p.required??"",p.complete?"Đủ":"Chưa đủ",p.complete?p.avg:"",...PEER.map(x=>p.complete&&p.crit?p.crit[x[0]]:"")]];
+  await saveBook(`nhat-ki-${g.id}_${stamp()}`,[["Nhóm",groupSheet([g],false)],["Nhật kí 4 giai đoạn",journalSheet([g],(gg,n)=>D.weeks.find(w=>w.week===n),false)],["Tài liệu nhóm",linkSheet(D.links||[],gOf)],["Đánh giá em đã chấm",mine],["Kết quả đánh giá chéo",peer]]);
+}
+async function backupTeacher(){
+  const a=auth();let X;try{X=await rpc("teacher_export",{p_token:a.token})}catch(e){return toast(errText(e))}
+  const G=X.groups.slice().sort((x,y)=>CLASSES.indexOf(x.cls)-CLASSES.indexOf(y.cls)||x.no-y.no),gOf=id=>G.find(g=>g.id===id);
+  const peerSum=[["Lớp","Nhóm","Thành viên","Số lượt được chấm",...PEER.map(p=>"TB "+p[1]),"TB chung"]];
+  G.forEach(g=>(g.members||[]).forEach(m=>{const R=X.reviews.filter(r=>r.group_id===g.id&&r.week===0&&r.evaluatee===m&&r.evaluator!==m);const av=k=>R.length?+(R.reduce((s,r)=>s+(+(r.scores||{})[k]||0),0)/R.length).toFixed(2):"";const crit=PEER.map(p=>av(p[0]));
+    peerSum.push([g.cls,g.no,m,R.length,...crit,R.length?+(crit.reduce((s,x)=>s+x,0)/crit.length).toFixed(2):""])}));
+  await saveBook(`sao-luu-nhat-ki-toan7_${stamp()}`,[["Nhóm",groupSheet(G,false)],["Nhật kí 4 giai đoạn",journalSheet(G,(g,n)=>X.weeks.find(w=>w.group_id===g.id&&w.week===n),true)],["Đánh giá chéo (chi tiết)",reviewSheet(X.reviews,gOf)],["Đánh giá chéo (tổng hợp)",peerSum],["Tài liệu nhóm",linkSheet(X.links||[],gOf)]]);
 }
 
 /* ---------- Khởi động ---------- */
