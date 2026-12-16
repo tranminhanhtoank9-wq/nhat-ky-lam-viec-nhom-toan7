@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>Nhật kí làm việc nhóm · Bài tập Thu thập và Biểu diễn dữ liệu</title>
+<meta name="claude:search" content="Ứng dụng nhật kí làm việc nhóm cho bài tập Thu thập và Biểu diễn dữ liệu, Toán 7. Học sinh đăng nhập theo nhóm, thiết lập nhóm trưởng và thư kí, ghi nhật kí 4 giai đoạn, lưu link tài liệu nhóm và đánh giá chéo. Giáo viên xem từng nhóm, chấm rubric, nhận xét, khoá giai đoạn. Giao diện xanh trời sáng, có hình minh hoạ biểu đồ.">
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#17223b;--ink2:#5b6782;--line:#e2e8f0;--side:#14213d;--acc:#4f46e5;--acc2:#eef0ff;--ok:#0a8f3c;--okbg:#e6f6ec;--warn:#9a6200;--warnbg:#fff4da;--bad:#b42318;--badbg:#fde8e6}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+input[type=text],input[type=password],select,textarea{border:1px solid #cfd6e4;border-radius:8px;padding:7px 10px;background:#fff;width:100%}
+textarea{min-height:70px;resize:vertical}
+textarea:disabled,input:disabled,select:disabled{background:#f6f8fb;color:#333}
+label.f{display:block;font-weight:600;font-size:13.5px;margin:12px 0 4px}
+.hint{font-size:12.5px;color:var(--ink2);font-weight:400}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 6px;font-size:18px}
+.card h3{margin:0 0 6px;font-size:15.5px}
+.muted{color:var(--ink2)}.small{font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;background:#eef1f6;color:#334}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.acc{background:var(--acc2);color:var(--acc)}
+.app{min-height:calc(100vh - 28px)}
+.flowbar{text-align:center;font-size:12px;font-weight:700;letter-spacing:.12em;padding:5px;color:#fff}
+.flowbar.hs{background:#0f766e}.flowbar.gv{background:#4338ca}
+body.flow-hs{--acc:#0f766e;--acc2:#e6f6f3;--side:#073b36}
+body.flow-hs .gbtn{background:#0b4d46}body.flow-hs .gbtn.on{background:#99f6e4;color:#073b36}
+body.flow-hs aside select,body.flow-hs aside .btn{background:#0b4d46;border-color:#11685e}
+.choose{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;text-decoration:none;color:inherit;background:#fff;border:2px solid var(--line);border-radius:18px;padding:30px 22px}
+.choose .ico{font-size:44px}.choose b{font-size:20px}.choose span{color:var(--ink2);font-size:14px}
+.choose.hs:hover{border-color:#0f766e;background:#f0fbf9}.choose.gv:hover{border-color:#4338ca;background:#f3f2ff}
+.demo{background:#fff4da;color:#7a5200;text-align:center;font-size:13px;padding:5px}
+/* login */
+.login{max-width:900px;margin:40px auto;padding:0 16px}
+.login h1{text-align:center;margin:0 0 4px}
+.login .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:22px}
+/* layout */
+.app{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+aside{background:var(--side);color:#dfe6f5;padding:18px 14px;display:flex;flex-direction:column;gap:10px;position:sticky;top:0;height:100vh;overflow:auto}
+aside .who{font-weight:700;color:#fff}
+aside .lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#9fb0d0;margin-top:8px}
+aside .btn{background:#1f2e52;color:#fff;border-color:#33457a}
+aside select{background:#1f2e52;border-color:#33457a;color:#fff}
+.gbtn{display:block;width:100%;text-align:left;border:0;border-radius:10px;padding:9px 11px;background:#1c2b4d;color:#dfe6f5;margin-bottom:6px}
+.gbtn.on{background:#a5d8ff;color:#0b1d3a}
+.gbtn b{display:flex;justify-content:space-between}
+.gbtn span{display:block;font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gbtn .bar{height:4px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:5px;overflow:hidden}
+.gbtn .bar i{display:block;height:100%;background:#6ee7b7}
+main{padding:22px 28px 60px;max-width:1150px;width:100%}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.top h1{margin:0;font-size:22px}
+.top .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.weeks{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.weeks button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px}
+.weeks button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:9px 14px;border-bottom:3px solid transparent;color:var(--ink2)}
+.tabs button.on{border-color:var(--acc);color:var(--acc);font-weight:600}
+.hero{display:grid;grid-template-columns:1fr 130px;gap:14px;align-items:center}
+.hero .pct{text-align:center;background:var(--acc2);border-radius:14px;padding:12px}
+.hero .pct b{display:block;font-size:30px;color:var(--acc)}
+.stage{background:linear-gradient(90deg,#eef0ff,#f4f7fb);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.row{display:grid;gap:8px;align-items:start;margin-bottom:6px}
+.row.g{grid-template-columns:1.6fr 1.2fr 150px 34px}
+.row.t{grid-template-columns:1.6fr 1fr 90px 150px 34px}
+.row .x{border:0;background:#f3f4f6;border-radius:8px;height:36px}
+.checks label{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:14px}
+.save{font-size:12.5px;color:var(--ink2)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{background:#f8fafc;color:var(--ink2);font-weight:600}
+.lv{display:flex;gap:6px;flex-wrap:wrap}
+.lv button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;text-align:left;font-size:13px;flex:1;min-width:140px}
+.lv button.on{border-color:var(--acc);background:var(--acc2)}
+.rv{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.sc{display:flex;gap:4px}
+.sc button{width:34px;height:32px;border:1px solid var(--line);background:#fff;border-radius:8px}
+.sc button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.board td.c{text-align:center}
+.toast{position:fixed;bottom:18px;right:18px;background:#17223b;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;display:none;z-index:9}
+.ro .readonly-note{display:block}
+.readonly-note{display:none}
+@media (max-width:820px){.app{grid-template-columns:1fr}aside{position:static;height:auto}.row.g,.row.t{grid-template-columns:1fr}main{padding:16px}.hero{grid-template-columns:1fr}}
+@media print{aside,.tabs,.weeks,.acts,.btn{display:none!important}.app{display:block}}
+
+/* ================= Giao diện tươi sáng ================= */
+body{font-family:"Be Vietnam Pro","Segoe UI",Tahoma,system-ui,sans-serif;background:#f6faff;background-image:radial-gradient(#dbeafe 1px,transparent 1px);background-size:22px 22px}
+:root{--ink:#1e293b;--ink2:#64748b;--line:#e5eaf3}
+body.flow-hs{--acc:#0d9488;--acc2:#ccfbf1;--hero1:#38bdf8;--hero2:#2dd4bf}
+body.flow-gv{--acc:#6366f1;--acc2:#e0e7ff;--hero1:#818cf8;--hero2:#a78bfa}
+.card{border-radius:20px;border:1px solid var(--line);box-shadow:0 2px 0 rgba(15,23,42,.03),0 8px 24px -12px rgba(15,23,42,.12)}
+.btn{border-radius:12px;font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);box-shadow:0 4px 12px -4px var(--acc)}
+.btn.pri:hover{filter:brightness(1.05);transform:translateY(-1px)}
+input[type=text],input[type=password],select,textarea{border-radius:12px;border-color:#d7deea}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--acc2);border-color:var(--acc)}
+.flowbar.hs{background:linear-gradient(90deg,#0ea5e9,#14b8a6)}.flowbar.gv{background:linear-gradient(90deg,#6366f1,#8b5cf6)}
+/* chọn luồng & đăng nhập */
+.login h1{font-weight:800;font-size:30px;margin-top:6px}
+.choose{border-radius:24px;padding:22px 22px 28px;box-shadow:0 10px 30px -18px rgba(15,23,42,.35);transition:transform .15s}
+.choose:hover{transform:translateY(-3px)}
+.choose .ico{width:100%;max-width:230px;border-radius:18px;padding:10px;display:block}
+.choose.hs .ico{background:linear-gradient(135deg,#38bdf8,#2dd4bf)}.choose.gv .ico{background:linear-gradient(135deg,#818cf8,#c4b5fd)}
+.choose .ico svg{width:100%;height:auto;display:block}
+.loginart{width:190px;margin:0 auto;border-radius:22px;padding:10px;background:linear-gradient(135deg,var(--hero1),var(--hero2))}
+.loginart svg,.sideart svg{width:100%;height:auto;display:block}
+/* thanh bên */
+body.flow-hs aside{background:#fff;color:var(--ink);border-right:1px solid var(--line)}
+body.flow-hs aside .who{color:var(--ink)} body.flow-hs aside .lbl{color:#94a3b8}
+body.flow-hs .gbtn{background:#f0fdfa;color:#134e4a}body.flow-hs .gbtn.on{background:linear-gradient(135deg,#ccfbf1,#e0f2fe);color:#0f3d3a;box-shadow:inset 0 0 0 2px #5eead4}
+body.flow-hs aside .btn{background:#f1f5f9;color:var(--ink);border-color:var(--line)}
+body.flow-gv aside{background:linear-gradient(180deg,#312e81,#3730a3 60%,#4338ca)}
+body.flow-gv .gbtn{background:rgba(255,255,255,.08);color:#e0e7ff}body.flow-gv .gbtn.on{background:#fff;color:#312e81}
+body.flow-gv aside select,body.flow-gv aside .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
+body.flow-gv aside select option{color:#1e293b}
+.gbtn{border-radius:14px}
+.sideart{border-radius:18px;padding:8px;background:linear-gradient(135deg,var(--hero1),var(--hero2));margin-bottom:4px}
+/* tiêu đề trang */
+.top h1{font-weight:800;font-size:24px}
+/* thẻ nhóm (hero) */
+.herocard{background:linear-gradient(120deg,var(--hero1),var(--hero2));border:0;color:#fff}
+.herocard .hero{grid-template-columns:1fr 250px}
+.herocard label.f{color:#fff}.herocard h2{color:#fff}.herocard .muted{color:rgba(255,255,255,.9)!important}
+.herocard input,.herocard textarea{background:rgba(255,255,255,.95);border-color:transparent;color:var(--ink)}
+.herocard .pill{background:rgba(255,255,255,.9)}
+.herocard details summary{color:#fff!important}
+.herocard details .grid2{background:rgba(255,255,255,.95);color:var(--ink);border-radius:14px;padding:12px}
+.heroart{position:relative}.heroart svg{width:100%;height:auto;display:block}
+.heroart .pct{position:absolute;right:0;bottom:-6px;background:#fff;border-radius:16px;padding:8px 14px;box-shadow:0 6px 18px -8px rgba(0,0,0,.35);color:var(--ink)}
+.heroart .pct b{font-size:26px}
+/* các giai đoạn */
+.weeks.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.weeks.steps button{display:flex;gap:10px;align-items:center;text-align:left;border-radius:18px;padding:12px;background:#fff;border:2px solid var(--line);color:var(--ink)}
+.weeks.steps button.on{background:#fff;border-color:var(--sc);box-shadow:0 8px 20px -12px var(--sc);color:var(--ink)}
+.weeks.steps .si{flex:0 0 44px;height:44px}.weeks.steps .si svg{width:100%;height:100%}
+.weeks.steps small{display:block;color:var(--ink2);font-size:11.5px}
+.weeks.steps b{display:block;font-size:14px;line-height:1.25}
+.weeks.steps .st-t{min-width:0;flex:1}
+.pb{display:block;height:6px;border-radius:4px;background:#eef2f7;margin:6px 0 2px;overflow:hidden}.pb i{display:block;height:100%;background:var(--sc);border-radius:4px}
+.stage{display:flex;gap:14px;align-items:center;background:#fff;border:2px solid var(--sc);border-radius:18px;padding:12px 16px}
+.stage .si{flex:0 0 56px;height:56px}.stage .si svg{width:100%;height:100%}
+.stage small{color:var(--sc);font-weight:700;display:block}.stage b{font-size:18px;display:block}
+/* thẻ tab */
+.tabs{border:0;gap:8px;margin:6px 0 16px}
+.tabs button{border:0;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);padding:8px 16px}
+.tabs button.on{background:var(--acc);color:#fff;box-shadow:none}
+/* điểm đánh giá chéo */
+.sc button{border-radius:10px;width:38px;height:36px;font-weight:700}
+.sc button[data-v="1"].on{background:#fb7185;border-color:#fb7185}.sc button[data-v="2"].on{background:#f59e0b;border-color:#f59e0b}
+.sc button[data-v="3"].on{background:#38bdf8;border-color:#38bdf8}.sc button[data-v="4"].on{background:#22c55e;border-color:#22c55e}
+.rv{border-radius:16px;background:#fcfdff}
+.checks label{background:#f8fafc;border-radius:10px;padding:8px 10px}
+@media (max-width:980px){.weeks.steps{grid-template-columns:repeat(2,1fr)}.herocard .hero{grid-template-columns:1fr}.heroart{max-width:260px}}
+.memrow{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;padding:3px 0}
+.rolenote{background:#fff;border:1px dashed var(--acc);border-radius:14px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+.setupbox{background:var(--acc2);border-radius:16px;padding:12px 14px;margin-top:12px}
+.setupbox h3{margin:0 0 4px}
+.linkform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:0 12px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:4px 14px 12px;margin:12px 0}
+.links{display:grid;gap:8px;margin:14px 0}.linkrow{display:flex;gap:12px;align-items:flex-start;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;background:#fff}
+.lk-tag{flex:none;font-size:12px;font-weight:700;color:var(--lc);background:color-mix(in srgb,var(--lc) 12%,white);border-radius:999px;padding:3px 10px;margin-top:2px}
+.lk-main{flex:1;min-width:0}.lk-main a{font-weight:700;color:#0369a1;overflow-wrap:anywhere}
+@media(max-width:640px){.linkform{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toast" id="toast"></div>
+<script>
+/* =====================================================================
+   CẤU HÌNH: dán URL và anon key của Supabase (Project Settings > API).
+   Để trống thì app chạy BẢN THỬ, lưu trong trình duyệt này.
+   ===================================================================== */
+const SUPABASE_URL = "";
+const SUPABASE_ANON_KEY = "";
+
+const DEMO = !SUPABASE_URL || !SUPABASE_ANON_KEY;
+const CLASSES = ["7A1","7A2","7A3","7A4","7A5","7A7","7A10"];
+
+/* ---------- Hình minh hoạ (SVG nội tuyến, không cần mạng) ---------- */
+const STAGE_COL=["","#0ea5e9","#8b5cf6","#f59e0b","#f43f5e"];
+const ICON={
+ 1:`<svg viewBox="0 0 48 48" fill="none"><rect x="10" y="7" width="28" height="36" rx="5" fill="#e0f2fe"/><rect x="17" y="4" width="14" height="7" rx="3" fill="#0ea5e9"/><path d="M16 20l3 3 5-6M16 31l3 3 5-6" stroke="#0ea5e9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 21h5M28 32h5" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/></svg>`,
+ 2:`<svg viewBox="0 0 48 48" fill="none"><rect x="6" y="9" width="30" height="28" rx="5" fill="#ede9fe"/><path d="M6 18h30M17 9v28" stroke="#c4b5fd" stroke-width="2.5"/><circle cx="31" cy="30" r="8" fill="#fff" stroke="#8b5cf6" stroke-width="3.5"/><path d="M37 36l6 6" stroke="#8b5cf6" stroke-width="4" stroke-linecap="round"/></svg>`,
+ 3:`<svg viewBox="0 0 48 48" fill="none"><circle cx="20" cy="26" r="14" fill="#fef3c7"/><path d="M20 26V12a14 14 0 0 1 13.3 18.3z" fill="#f59e0b"/><path d="M20 26l13.3 4.3A14 14 0 0 1 9 34.5z" fill="#fcd34d"/><path d="M30 14l5-6 5 4 5-6" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ 4:`<svg viewBox="0 0 48 48" fill="none"><path d="M8 10h28a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5H20l-8 7v-7H8a5 5 0 0 1-5-5V15a5 5 0 0 1 5-5z" fill="#ffe4e6"/><path d="M11 18h20M11 25h13" stroke="#f43f5e" stroke-width="3" stroke-linecap="round"/><path d="M36 31l8-8-3-3-8 8-1 4z" fill="#f43f5e"/></svg>`,
+};
+const ART_HS=`<svg viewBox="0 0 220 150" fill="none" aria-hidden="true"><rect x="18" y="22" width="120" height="104" rx="14" fill="#fff" opacity=".95"/><rect x="34" y="88" width="14" height="24" rx="4" fill="#38bdf8"/><rect x="56" y="68" width="14" height="44" rx="4" fill="#a78bfa"/><rect x="78" y="52" width="14" height="60" rx="4" fill="#fbbf24"/><rect x="100" y="76" width="14" height="36" rx="4" fill="#fb7185"/><path d="M34 44h60" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/><circle cx="168" cy="58" r="34" fill="#fff" opacity=".95"/><path d="M168 58V24a34 34 0 0 1 32.3 44.5z" fill="#34d399"/><path d="M168 58l32.3 10.5A34 34 0 0 1 150 86.8z" fill="#38bdf8"/><path d="M146 104l14-12 14 8 22-22" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="196" cy="78" r="5" fill="#fff"/></svg>`;
+const ART_GV=`<svg viewBox="0 0 220 150" fill="none" aria-hidden="true"><rect x="40" y="16" width="100" height="124" rx="14" fill="#fff"/><rect x="70" y="8" width="40" height="18" rx="7" fill="#818cf8"/><path d="M60 50l7 7 12-14M60 82l7 7 12-14M60 114l7 7 12-14" stroke="#22c55e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 52h34M90 84h28M90 116h32" stroke="#c7d2fe" stroke-width="6" stroke-linecap="round"/><circle cx="170" cy="96" r="30" fill="#fde68a"/><path d="M170 80l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#f59e0b"/></svg>`;
+/* ---------- 4 giai đoạn (1 tuần · 4 tiết) ---------- */
+const WEEKS = [
+ {n:1,title:"Thu thập dữ liệu",lesson:"Tiết 1 · Bài 17",goal:"Đặt câu hỏi điều tra, chọn đối tượng và cách thu thập, thu được dữ liệu đại diện.",
+  prompts:[["p_question","Câu hỏi điều tra của nhóm","Đo được và trả lời được ngay trong tiết. Ví dụ: “Các bạn lớp mình thường ăn sáng ở đâu?”"],
+           ["p_sample","Hỏi ai? Bao nhiêu người? Vì sao như vậy là đại diện?","Ví dụ: cả lớp 7A3 (30 bạn), hoặc 5 bạn mỗi tổ."],
+           ["p_tool","Cách thu thập và link (nếu có)","Phiếu giấy, Microsoft Forms, kiểm đếm, quan sát, dữ liệu có sẵn…"],
+           ["p_count","Nhóm đã thu được bao nhiêu dữ liệu? Có gì bất thường?",""]]},
+ {n:2,title:"Phân tích dữ liệu",lesson:"Tiết 2 · Bài 17",goal:"Phân loại dữ liệu, loại dữ liệu không hợp lí có lí do, lập bảng thống kê và kiểm chứng.",
+  prompts:[["p_types","Dữ liệu của nhóm thuộc loại nào? (định tính / định lượng)","Ghi theo từng câu hỏi trong phiếu."],
+           ["p_removed","Dữ liệu không hợp lí bị loại và lí do",""],
+           ["p_table","Bảng thống kê của nhóm (link hoặc mô tả)","Có số lượng và tỉ lệ % cho từng nhóm giá trị."],
+           ["p_verify","Ai kiểm chứng bảng? Kiểm bằng cách nào?","Ví dụ: đếm lại bằng tay 10 phiếu và so với Excel."]]},
+ {n:3,title:"Biểu diễn dữ liệu bằng biểu đồ",lesson:"Tiết 3 · Bài 18, 19",goal:"Chọn và vẽ biểu đồ phù hợp (hình quạt tròn, đoạn thẳng), biểu đồ đủ tên, chú thích, đơn vị.",
+  prompts:[["p_chart","Nhóm chọn biểu đồ nào? Vì sao phù hợp với dữ liệu?","Quạt tròn: so sánh các phần của một tổng. Đoạn thẳng: thay đổi theo thời gian."],
+           ["p_pie","Kiểm tra biểu đồ: tổng các phần có bằng 100%? Đủ tên, chú thích, đơn vị?",""],
+           ["p_chartlink","Link hoặc ảnh biểu đồ của nhóm",""]]},
+ {n:4,title:"Phân tích và viết nhận xét",lesson:"Tiết 4 · Luyện tập chung",goal:"Đọc biểu đồ, viết nhận xét có số liệu, kết luận có giới hạn và đề xuất có căn cứ.",
+  prompts:[["p_insight","Ít nhất hai nhận xét có số liệu từ biểu đồ","Ví dụ: “40% các bạn ăn sáng ở căng tin, gấp đôi số bạn ăn ở nhà”."],
+           ["p_conclusion","Kết luận: “Dữ liệu cho thấy… nhưng chưa cho biết…”",""],
+           ["p_feedback","Góp ý nhóm nhận được và cách nhóm xử lí",""],
+           ["p_proposal","Đề xuất hành động dựa trên dữ liệu",""]]},
+];
+const CHECKS = [
+ ["c_reason","Dữ liệu hợp lí: đã soát giá trị bất thường"],
+ ["c_rep","Dữ liệu đại diện: đối tượng và số lượng phù hợp câu hỏi"],
+ ["c_100","Tỉ lệ % cộng lại đúng 100% (nếu có)"],
+ ["c_axis","Biểu đồ có tên, chú thích, đơn vị, trục rõ ràng"],
+ ["c_source","Đối chiếu ít nhất một nguồn hoặc một cách tính khác"],
+ ["c_ai","Nếu dùng AI: đã ghi câu hỏi, chỉ ra một chỗ có thể sai và kiểm chứng lại"],
+];
+const FOCUS = {
+ h1:["Hợp tác D1 · Cùng làm, cùng chịu trách nhiệm",["Ghi rõ ai làm gì, hạn khi nào trong bảng Phân công","Mỗi bạn ghi 1 dòng đóng góp vào phần Nội dung đã bàn","Luân phiên người trình bày để ai cũng nắm dữ liệu"]],
+ h4:["Hợp tác D4 · Xử lí bất đồng",["Khi khác ý: Nêu ý kiến → Hỏi “dữ liệu nào cho thấy?” → Chọn theo bằng chứng","Ghi lại bất đồng và cách nhóm thống nhất ở mục Khó khăn","Bế tắc quá 3 phút: thử cả hai cách rồi so kết quả"]],
+ h5:["Hợp tác D5 · Công nghệ để phối hợp",["Dùng một tệp Excel online chung, mỗi bạn một trang tính","Góp ý bằng bình luận trong tệp thay cho tin nhắn rời","Dán link tệp chung vào mục Sản phẩm"]],
+ t1:["Phản biện D1 · Kiểm tra thông tin, lí lẽ",["Dùng Checklist Thám tử dữ liệu ở mỗi giai đoạn","Kiểm chứng viên xác nhận bảng trước khi vẽ biểu đồ","Ghi lí do cho mọi quyết định ở mục Quyết định"]],
+ t3:["Phản biện D3 · Tự hình thành hiểu biết",["Trả lời 3 câu: Dữ liệu nói gì? Vì sao? Vậy nên làm gì?","So sánh kết quả với dự đoán ban đầu","Hỏi ý kiến một người liên quan để đối chiếu"]],
+ t5:["Phản biện D5 · Công nghệ để kiểm chứng",["Tính % và vẽ biểu đồ bằng Excel, rồi kiểm lại một giá trị bằng tay","Dùng AI phải ghi lại và kiểm chứng (mục cuối checklist)","Đối chiếu ít nhất 2 nguồn khi dùng dữ liệu có sẵn"]],
+};
+const PEER = [["completion","Hoàn thành nhiệm vụ","Làm xong phần việc được giao, đúng hạn"],["quality","Chất lượng công việc","Phần việc chính xác, rõ ràng, dùng được cho sản phẩm chung"],["cooperation","Hợp tác nhóm","Lắng nghe, góp ý, giúp bạn, cùng thống nhất khi bất đồng"],["initiative","Chủ động","Tự đề xuất ý tưởng, nhận việc, nhắc nhóm tiến độ"]];
+const PEER_LV = ["","Chưa đạt","Cần cố gắng","Tốt","Rất tốt"];
+const RUBRIC = [
+ ["r1","Mục tiêu của giai đoạn",["Không ghi hoặc không rõ ràng.","Có mục tiêu nhưng thiếu cụ thể, chưa khả thi hoặc thiếu nhiệm vụ.","Đầy đủ nhưng còn chung chung.","Rõ ràng, cụ thể, khả thi, đầy đủ nhiệm vụ."]],
+ ["r2","Ghi chép theo giai đoạn",["Không ghi hoặc không phù hợp.","Có ghi nhưng rời rạc, thiếu nhiều câu hỏi của giai đoạn.","Trả lời đủ câu hỏi của giai đoạn nhưng thiếu chi tiết.","Đầy đủ, rõ ràng, có số liệu, phản ánh đúng thực tế."]],
+ ["r3","Phân công và thực hiện",["Không phân công hoặc kết quả thấp.","Có phân công nhưng chưa rõ trách nhiệm, thời hạn.","Phân công và thực hiện tương đối tốt, còn vài hạn chế.","Phân công hợp lí theo điểm mạnh, đúng hạn, kết quả tốt."]],
+ ["r4","Tư duy phản biện với dữ liệu",["Không kiểm chứng; quyết định không có lí do.","Có kiểm tra nhưng sơ sài; lí do chung chung.","Kiểm chứng theo checklist; quyết định có lí do.","Kiểm chứng nhiều cách, nêu giới hạn dữ liệu; quyết định dựa trên bằng chứng."]],
+];
+const LEVEL_NAME = ["","Chưa đạt","Cần cải thiện","Tốt","Xuất sắc"];
+
+/* ---------- Gọi máy chủ ---------- */
+const ERR = {BAD_URL:"Link cần bắt đầu bằng https:// (dán nguyên đường link).",TOO_MANY_LINKS:"Nhóm đã lưu tối đa 100 link.",WRONG_PIN:"Mã nhóm chưa đúng.",TOO_MANY_TRIES:"Nhập sai quá nhiều lần. Thử lại sau 15 phút.",WRONG_PASSWORD:"Mật khẩu chưa đúng.",SESSION_EXPIRED:"Phiên đăng nhập đã hết hạn, hãy đăng nhập lại.",WEEK_LOCKED:"Giai đoạn này đã khoá, chỉ xem được.",FORBIDDEN:"Không có quyền thực hiện.",NOT_MEMBER:"Tên không thuộc nhóm.",SELF_REVIEW:"Không tự đánh giá chéo chính mình.",ALREADY_SETUP:"Tài khoản GV đã được thiết lập trước đó.",WEAK_ACCOUNT:"Tên đăng nhập cần ít nhất 3 kí tự, mật khẩu ít nhất 6 kí tự.",USERNAME_TAKEN:"Tên đăng nhập đã có.",ONLY_SECRETARY:"Chỉ thư kí của nhóm được ghi nhật kí.",ONLY_LEADER:"Chỉ nhóm trưởng được thay đổi.",ALREADY_SETUP_GROUP:"Nhóm đã được thiết lập rồi. Hãy đăng nhập lại.",NEED_MEMBERS:"Nhóm cần ít nhất 2 thành viên.",LEADER_REMOVED:"Không thể xoá nhóm trưởng khỏi nhóm."};
+async function rpc(fn,args={}){
+  if(DEMO) return Mock[fn](args);
+  const r=await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`,{method:"POST",headers:{"apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:JSON.stringify(args)});
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok){const m=(j&&j.message)||t||r.statusText;throw new Error(m)}
+  return j;
+}
+function errText(e){const m=String(e.message||e);for(const k in ERR)if(m.includes(k))return ERR[k];return "Lỗi: "+m}
+
+/* ---------- Bản thử (lưu trong trình duyệt) ---------- */
+const LS=(()=>{const mem={};try{localStorage.setItem('nk-t','1');localStorage.removeItem('nk-t');return localStorage}catch(e){return {getItem:k=>k in mem?mem[k]:null,setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}}}})();
+const Mock=(()=>{
+  const KEY="nk-thongke-demo-v2";
+  const db=JSON.parse(LS.getItem(KEY)||"null")||(()=>{const g=[];CLASSES.forEach(c=>{for(let i=1;i<=8;i++)g.push({id:`${c}-N${i}`,cls:c,no:i,pin:"DEMO01",setup_done:false,leader:null,secretary:null,topic:"",question:"",members:[1,2,3,4].map(k=>`HS ${k} (${c} N${i})`),focus:[["t1","h1"],["t3","h4"],["t5","t1"],["h5","t3"]][i%4]})});return {groups:g,weeks:{},reviews:{},history:[],sessions:{},teachers:[]}})();
+  db.teachers=db.teachers||[];
+  const save=()=>LS.setItem(KEY,JSON.stringify(db));
+  const sess=t=>{const s=db.sessions[t];if(!s)throw new Error("SESSION_EXPIRED");return s};
+  const wk=(g,w)=>db.weeks[g+"|"+w]||(db.weeks[g+"|"+w]={week:w,data:{},teacher:{},locked:false,updated_at:null});
+  const tok=()=>Math.random().toString(36).slice(2)+Date.now();
+  const grp=id=>db.groups.find(g=>g.id===id);
+  const K4=["completion","quality","cooperation","initiative"];
+  function mockPeer(g,me){const M=g.members,n=M.length;const R=Object.values(db.reviews).filter(r=>r.group_id===g.id&&r.week===0&&r.evaluator!==r.evaluatee&&M.includes(r.evaluator)&&M.includes(r.evaluatee)&&K4.every(k=>r.scores[k]));
+    const res={required:Math.max(n*(n-1),0),done:R.length,complete:n>1&&R.length>=n*(n-1)};
+    if(res.complete&&me){const L=R.filter(r=>r.evaluatee===me);const av=k=>+(L.reduce((s,r)=>s+r.scores[k],0)/L.length).toFixed(2);res.crit=Object.fromEntries(K4.map(k=>[k,av(k)]));res.avg=+(K4.reduce((s,k)=>s+res.crit[k],0)/4).toFixed(2)}
+    return res}
+  return {
+    list_groups:()=>db.groups.map(({id,cls,no})=>({id,cls,no})),
+    student_login:({p_group,p_pin})=>{const g=grp(p_group);if(!g||g.pin!==String(p_pin).trim().toUpperCase())return {error:"WRONG_PIN"};const t=tok();db.sessions[t]={role:"student",group_id:g.id};save();return {token:t,members:g.members,setup_done:!!g.setup_done,leader:g.leader,secretary:g.secretary}},
+    setup_group:({p_token,p_members,p_leader,p_secretary,p_me})=>{const s=sess(p_token);const g=grp(s.group_id);if(g.setup_done)return {error:"ALREADY_SETUP_GROUP"};const mem=[...new Set(p_members.map(x=>x.trim()).filter(Boolean))];if(mem.length<2)return {error:"NEED_MEMBERS"};if(![p_leader,p_secretary,p_me].every(x=>mem.includes(x)))throw new Error("NOT_MEMBER");Object.assign(g,{members:mem,leader:p_leader,secretary:p_secretary,setup_done:true});s.member=p_me;db.history.push({group_id:g.id,week:0,actor:p_me,section:"setup",at:new Date().toISOString()});save();return {ok:true}},
+    leader_update:({p_token,p_members,p_secretary})=>{const s=sess(p_token);const g=grp(s.group_id);if(s.member!==g.leader)throw new Error("ONLY_LEADER");let mem=g.members;if(p_members){mem=[...new Set(p_members)];if(!mem.includes(g.leader))throw new Error("LEADER_REMOVED")}if(p_secretary&&!mem.includes(p_secretary))throw new Error("NOT_MEMBER");g.members=mem;g.secretary=p_secretary||(mem.includes(g.secretary)?g.secretary:null);db.history.push({group_id:g.id,week:0,actor:s.member,section:p_secretary?"secretary":"members",at:new Date().toISOString()});save();return {ok:true}},
+    add_link:({p_token,p_title,p_url,p_note})=>{const s=sess(p_token);if(s.role!=="student"||!s.member)throw new Error("FORBIDDEN");const u=String(p_url||"").trim();if(!/^https?:\/\/\S+$/i.test(u))throw new Error("BAD_URL");db.links=db.links||[];const id=Date.now();db.links.push({id,group_id:s.group_id,title:(String(p_title||"").trim()||u).slice(0,200),url:u,note:String(p_note||"").slice(0,500),added_by:s.member,at:new Date().toISOString()});save();return id},
+    delete_link:({p_token,p_id})=>{const s=sess(p_token);db.links=db.links||[];const l=db.links.find(x=>x.id===p_id);if(!l)return;if(s.role!=="teacher"){const g=grp(l.group_id);if(s.group_id!==l.group_id||![l.added_by,g.leader,g.secretary].includes(s.member))throw new Error("FORBIDDEN")}db.links=db.links.filter(x=>x.id!==p_id);save()},
+    student_set_member:({p_token,p_member})=>{sess(p_token).member=p_member;save()},
+    needs_setup:()=>db.teachers.length===0,
+    setup_teachers:({p_accounts})=>{if(db.teachers.length)return {error:"ALREADY_SETUP"};for(const a of p_accounts){if((a.username||"").trim().length<3||(a.password||"").length<6)return {error:"WEAK_ACCOUNT"}}p_accounts.forEach(a=>db.teachers.push({username:a.username.trim().toLowerCase(),password:a.password,name:a.name||""}));save();return {created:p_accounts.length}},
+    teacher_login:({p_username,p_password})=>{const t=db.teachers.find(x=>x.username===String(p_username).trim().toLowerCase());if(!t||t.password!==p_password)return {error:"WRONG_PASSWORD"};const k=tok();db.sessions[k]={role:"teacher",teacher:t.username};save();return {token:k,name:t.name||t.username}},
+    teacher_accounts:({p_token})=>{if(sess(p_token).role!=="teacher")throw new Error("FORBIDDEN");return db.teachers.map(({username,name})=>({username,name}))},
+    teacher_add:({p_token,p_username,p_password,p_name})=>{if(sess(p_token).role!=="teacher")throw new Error("FORBIDDEN");if((p_username||"").trim().length<3||(p_password||"").length<6)return {error:"WEAK_ACCOUNT"};if(db.teachers.some(t=>t.username===p_username.trim().toLowerCase()))return {error:"USERNAME_TAKEN"};db.teachers.push({username:p_username.trim().toLowerCase(),password:p_password,name:p_name||""});save();return {ok:true}},
+    teacher_change_password:({p_token,p_old,p_new})=>{const s=sess(p_token);const t=db.teachers.find(x=>x.username===s.teacher);if(!t||t.password!==p_old)return {error:"WRONG_PASSWORD"};if((p_new||"").length<6)return {error:"WEAK_ACCOUNT"};t.password=p_new;save();return {ok:true}},
+    logout:({p_token})=>{delete db.sessions[p_token];save()},
+    get_group:({p_token,p_group})=>{const s=sess(p_token);const T=s.role==="teacher";if(!T&&s.group_id!==p_group)throw new Error("FORBIDDEN");const g=grp(p_group);
+      return {group:{...g,pin:T?g.pin:undefined},me:s.member,role:s.role,
+        weeks:Object.entries(db.weeks).filter(([k])=>k.startsWith(p_group+"|")).map(([,w])=>({...w,teacher:T?w.teacher:{good:w.teacher.good,improve:w.teacher.improve,next:w.teacher.next,by:w.teacher.by}})),
+        reviews:Object.values(db.reviews).filter(r=>r.group_id===p_group&&(T||r.evaluator===s.member)),
+        history:db.history.filter(h=>h.group_id===p_group).slice().reverse().slice(0,300),peer:mockPeer(g,T?null:s.member),links:(db.links||[]).filter(l=>l.group_id===p_group).slice().reverse()}},
+    save_week:({p_token,p_week,p_patch})=>{const s=sess(p_token);if(s.member!==grp(s.group_id).secretary)throw new Error("ONLY_SECRETARY");const w=wk(s.group_id,p_week);if(w.locked)throw new Error("WEEK_LOCKED");Object.assign(w.data,p_patch);w.updated_at=new Date().toISOString();
+      Object.keys(p_patch).forEach(k=>{const recent=db.history.find(h=>h.group_id===s.group_id&&h.week===p_week&&h.actor===s.member&&h.section===k&&Date.now()-Date.parse(h.at)<600000);if(!recent)db.history.push({group_id:s.group_id,week:p_week,actor:s.member,section:k,at:new Date().toISOString()})});save();return w.updated_at},
+    save_info:({p_token,p_topic,p_question})=>{const s=sess(p_token);if(s.member!==grp(s.group_id).secretary)throw new Error("ONLY_SECRETARY");const g=grp(s.group_id);g.topic=p_topic;g.question=p_question;db.history.push({group_id:g.id,week:0,actor:s.member,section:"info",at:new Date().toISOString()});save()},
+    save_review:({p_token,p_week,p_evaluatee,p_scores,p_comment})=>{const s=sess(p_token);if(wk(s.group_id,p_week).locked)throw new Error("WEEK_LOCKED");db.reviews[[s.group_id,p_week,s.member,p_evaluatee].join("|")]={group_id:s.group_id,week:p_week,evaluator:s.member,evaluatee:p_evaluatee,scores:p_scores,comment:p_comment};save()},
+    teacher_class:({p_token,p_cls})=>{if(sess(p_token).role!=="teacher")throw new Error("FORBIDDEN");return db.groups.filter(g=>g.cls===p_cls).map(g=>({id:g.id,cls:g.cls,no:g.no,topic:g.topic,members:g.members,leader:g.leader,secretary:g.secretary,setup_done:!!g.setup_done,weeks:Object.entries(db.weeks).filter(([k])=>k.startsWith(g.id+"|")).map(([,w])=>w),reviews:Object.values(db.reviews).filter(r=>r.group_id===g.id&&r.week===0).length}))},
+    teacher_save:({p_token,p_group,p_week,p_teacher,p_locked})=>{const se=sess(p_token);if(se.role!=="teacher")throw new Error("FORBIDDEN");const w=wk(p_group,p_week);const tt=db.teachers.find(x=>x.username===se.teacher);Object.assign(w.teacher,p_teacher||{});if(p_teacher&&Object.keys(p_teacher).length)w.teacher.by=tt?(tt.name||tt.username):"";if(p_locked!=null)w.locked=p_locked;save()},
+    teacher_lock_week:({p_token,p_cls,p_week,p_locked})=>{db.groups.filter(g=>g.cls===p_cls).forEach(g=>wk(g.id,p_week).locked=p_locked);save()},
+    teacher_update_group:({p_token,p_group,p_fields})=>{const g=grp(p_group);["topic","question","members"].forEach(k=>{if(p_fields[k]!=null)g[k]=p_fields[k]});["leader","secretary"].forEach(k=>{if(k in p_fields)g[k]=p_fields[k]||null});if("setup_done" in p_fields)g.setup_done=p_fields.setup_done;if(p_fields.pin)g.pin=p_fields.pin;save()},
+    teacher_export:()=>({groups:db.groups,weeks:Object.entries(db.weeks).map(([k,w])=>({group_id:k.split("|")[0],...w})),reviews:Object.values(db.reviews),links:db.links||[]}),
+  };
+})();
+
+/* ---------- Tiện ích ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2600)}
+const S={get:k=>JSON.parse(LS.getItem("nk-"+k)||"null"),set:(k,v)=>LS.setItem("nk-"+k,JSON.stringify(v)),del:k=>LS.removeItem("nk-"+k)};
+const fmtTime=t=>t?new Date(t).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"}):"";
+const SECTION={status:"Trạng thái",goals:"Mục tiêu giai đoạn",tasks:"Phân công",discussed:"Nội dung đã bàn",decisions:"Quyết định và lí do",difficulties:"Khó khăn và cách xử lí",checks:"Checklist kiểm chứng",ai:"Ghi chép dùng AI",help:"Cần GV hỗ trợ",link:"Link sản phẩm",info:"Thông tin đề tài",links:"Tài liệu nhóm",setup:"Thiết lập nhóm",secretary:"Đổi thư kí",members:"Sửa thành viên"};
+WEEKS.forEach(w=>w.prompts.forEach(p=>SECTION[p[0]]=p[1]));
+
+function progress(d){
+  d=d||{};const w=WEEKS.find(x=>x.n===d.__w)||WEEKS[0];
+  const items=[!!d.status&&d.status!=="Chưa bắt đầu",(d.goals||[]).some(g=>g.text),(d.tasks||[]).some(t=>t.text&&t.who),!!(d.discussed||"").trim(),!!(d.decisions||"").trim(),!!(d.difficulties||"").trim(),(d.checks||[]).length>=2,...w.prompts.map(p=>!!(d[p[0]]||"").trim())];
+  return Math.round(items.filter(Boolean).length/items.length*100);
+}
+function weekData(list,n){const w=(list||[]).find(x=>x.week===n);return w?{...w,data:{...w.data,__w:n}}:{week:n,data:{__w:n},teacher:{},locked:false}}
+
+/* ---------- Trạng thái ---------- */
+let ST={view:"login"};
+
+/* ========================== ĐĂNG NHẬP ========================== */
+/* ---------- Phân luồng: #hoc-sinh và #giao-vien ---------- */
+function flow(){const h=location.hash.replace("#","").replace("/","");return h==="giao-vien"?"gv":h==="hoc-sinh"?"hs":""}
+function authKey(){return "auth-"+(flow()||"none")}
+function auth(){return S.get(authKey())}
+function flowBar(){const f=flow();return `<div class="flowbar ${f}">${f==="gv"?"LUỒNG GIÁO VIÊN":"LUỒNG HỌC SINH"}</div>`}
+function renderChooser(){
+  document.body.className="";
+  $("#root").innerHTML=`${DEMO?`<div class="demo">Bản thử: dữ liệu chỉ lưu trong trình duyệt này</div>`:""}
+  <div class="login"><h1>Nhật kí làm việc nhóm</h1><p style="text-align:center;margin:0 0 4px;font-weight:600">Bài tập Thu thập và Biểu diễn dữ liệu</p>
+   <p class="muted" style="text-align:center;margin:0">Toán 7 · 1 tuần · 4 tiết</p>
+   <div class="grid">
+    <a class="choose hs" href="#hoc-sinh"><span class="ico">${ART_HS}</span><b>Em là học sinh</b><span>Ghi nhật kí nhóm, đánh giá chéo, xem nhận xét của thầy cô</span></a>
+    <a class="choose gv" href="#giao-vien"><span class="ico">${ART_GV}</span><b>Thầy cô giáo viên</b><span>Xem phần thực hiện của từng nhóm, chấm điểm, nhận xét, khoá giai đoạn, xuất dữ liệu</span></a>
+   </div>
+   <p class="small muted" style="text-align:center;margin-top:18px">Mẹo: gửi cho học sinh đường link kết thúc bằng <b>#hoc-sinh</b> để các em vào thẳng luồng học sinh.</p></div>`;
+}
+async function renderLogin(){
+  const f=flow();if(!f)return renderChooser();
+  document.body.className="flow-"+f;
+  if(f==="hs")return renderStudentLogin();
+  return renderTeacherLogin();
+}
+async function renderStudentLogin(){
+  let groups=[];try{groups=await rpc("list_groups")}catch(e){toast(errText(e))}
+  $("#root").innerHTML=`${flowBar()}${DEMO?`<div class="demo">Bản thử: dữ liệu chỉ lưu trong trình duyệt này. Mã nhóm thử: <b>DEMO01</b></div>`:""}
+  <div class="login" style="max-width:480px"><div class="loginart">${ART_HS}</div><h1>Nhật kí làm việc nhóm</h1>
+    <p class="muted" style="text-align:center;margin:0">Bài tập Thu thập và Biểu diễn dữ liệu · Toán 7</p>
+    <div class="card" style="margin-top:20px"><h2>Đăng nhập học sinh</h2><p class="muted small">Chọn lớp, nhóm và nhập mã nhóm thầy/cô đã phát.</p>
+        <label class="f">Lớp</label><select id="lgCls">${CLASSES.map(c=>`<option>${c}</option>`).join("")}</select>
+        <label class="f">Nhóm</label><select id="lgGrp"></select>
+        <label class="f">Mã nhóm</label><input type="text" id="lgPin" autocomplete="off" placeholder="VD: K7M2QD" style="text-transform:uppercase">
+        <div id="lgMem"></div>
+        <p><button class="btn pri" id="lgGo">Vào nhật kí nhóm</button> <span id="lgMsg" class="small" style="color:var(--bad)"></span></p>
+    </div><p class="small" style="text-align:center"><a href="#">← Trang chọn luồng</a></p></div>`;
+  const fill=()=>{$("#lgGrp").innerHTML=groups.filter(g=>g.cls===$("#lgCls").value).map(g=>`<option value="${esc(g.id)}">Nhóm ${g.no}</option>`).join("")};
+  $("#lgCls").onchange=fill;fill();
+  let pending=null;
+  $("#lgGo").onclick=async()=>{
+    $("#lgMsg").textContent="";
+    try{
+      if(!pending){const r=await rpc("student_login",{p_group:$("#lgGrp").value,p_pin:$("#lgPin").value});
+        if(r.error){$("#lgMsg").textContent=ERR[r.error];return}
+        pending={token:r.token,group:$("#lgGrp").value,setup:!r.setup_done};
+        ["#lgCls","#lgGrp","#lgPin"].forEach(s=>$(s).disabled=true);
+        if(!r.setup_done){renderGroupSetup(r.members);$("#lgGo").textContent="Hoàn tất thiết lập nhóm";return}
+        const role=m=>m===r.leader?" · Nhóm trưởng":m===r.secretary?" · Thư kí":"";
+        $("#lgMem").innerHTML=`<label class="f">Em là ai?</label><select id="lgMe">${r.members.map(m=>`<option value="${esc(m)}">${esc(m+role(m))}</option>`).join("")}</select>`;
+        $("#lgGo").textContent="Xác nhận";return;}
+      if(pending.setup){
+        const mem=$("#suMem").value.split("\n").map(x=>x.trim()).filter(Boolean);
+        const L=$("#suLeader").value,Sx=$("#suSec").value,me=$("#suMe").value;
+        if(mem.length<2){$("#lgMsg").textContent=ERR.NEED_MEMBERS;return}
+        if(!L||!Sx||!me){$("#lgMsg").textContent="Hãy chọn nhóm trưởng, thư kí và tên của em.";return}
+        const r=await rpc("setup_group",{p_token:pending.token,p_members:mem,p_leader:L,p_secretary:Sx,p_me:me});
+        if(r&&r.error){$("#lgMsg").textContent=ERR[r.error];return}
+        S.set(authKey(),{role:"student",token:pending.token,group:pending.group,me});toast("Đã thiết lập nhóm");start();return;}
+      const me=$("#lgMe").value;await rpc("student_set_member",{p_token:pending.token,p_member:me});
+      S.set(authKey(),{role:"student",token:pending.token,group:pending.group,me});start();
+    }catch(e){$("#lgMsg").textContent=errText(e)}
+  };
+}
+function renderGroupSetup(suggest){
+  $("#lgMem").innerHTML=`<div class="setupbox"><h3>Thiết lập nhóm lần đầu</h3>
+    <p class="small muted">Nhóm em chưa thiết lập. Cả nhóm cùng thống nhất rồi điền một lần: danh sách thành viên, nhóm trưởng và thư kí. Thư kí là người ghi nhật kí và phân công công việc; nhóm trưởng có thể đổi thư kí sau này.</p>
+    <label class="f">Thành viên <span class="hint">mỗi dòng một bạn, ghi đủ họ tên</span></label><textarea id="suMem" rows="5">${esc((suggest||[]).join("\n"))}</textarea>
+    <label class="f">Nhóm trưởng</label><select id="suLeader"></select>
+    <label class="f">Thư kí <span class="hint">do nhóm trưởng chọn</span></label><select id="suSec"></select>
+    <label class="f">Em là ai?</label><select id="suMe"></select></div>`;
+  const sync=()=>{const mem=$("#suMem").value.split("\n").map(x=>x.trim()).filter(Boolean);
+    ["#suLeader","#suSec","#suMe"].forEach(id=>{const cur=$(id).value;$(id).innerHTML=`<option value="">– Chọn –</option>`+mem.map(m=>`<option ${m===cur?"selected":""}>${esc(m)}</option>`).join("")})};
+  $("#suMem").oninput=sync;sync();
+}
+async function renderTeacherLogin(){
+  let setup=false;try{setup=await rpc("needs_setup")}catch(e){toast(errText(e))}
+  if(setup)return renderSetup();
+  $("#root").innerHTML=`${flowBar()}${DEMO?`<div class="demo">Bản thử: dữ liệu chỉ lưu trong trình duyệt này</div>`:""}
+  <div class="login" style="max-width:480px"><div class="loginart">${ART_GV}</div><h1>Theo dõi nhật kí làm việc nhóm</h1>
+    <p class="muted" style="text-align:center;margin:0">Bài tập Thu thập và Biểu diễn dữ liệu · Toán 7</p>
+    <div class="card" style="margin-top:20px"><h2>Đăng nhập giáo viên</h2><p class="muted small">Xem toàn bộ nhóm, chấm điểm, nhận xét, khoá giai đoạn, xuất dữ liệu.</p>
+        <label class="f">Tên đăng nhập</label><input type="text" id="tUser" autocomplete="username">
+        <label class="f">Mật khẩu</label><input type="password" id="tPw" autocomplete="current-password">
+        <p><button class="btn pri" id="tGo">Vào luồng giáo viên</button> <span id="tMsg" class="small" style="color:var(--bad)"></span></p>
+    </div><p class="small" style="text-align:center"><a href="#">← Trang chọn luồng</a></p></div>`;
+  $("#tGo").onclick=async()=>{try{const r=await rpc("teacher_login",{p_username:$("#tUser").value,p_password:$("#tPw").value});if(r.error){$("#tMsg").textContent=ERR[r.error];return}S.set(authKey(),{role:"teacher",token:r.token,name:r.name});start()}catch(e){$("#tMsg").textContent=errText(e)}};
+  $("#tPw").onkeydown=e=>{if(e.key==="Enter")$("#tGo").click()};
+}
+function renderSetup(){
+  $("#root").innerHTML=`${flowBar()}${DEMO?`<div class="demo">Bản thử: dữ liệu chỉ lưu trong trình duyệt này</div>`:""}
+  <div class="login" style="max-width:760px"><h1>Thiết lập lần đầu</h1>
+   <p class="muted" style="text-align:center">Tạo tài khoản cho giáo viên phụ trách bài tập. Màn hình này chỉ hiện một lần, khi chưa có tài khoản nào. Có thể thêm hoặc đổi mật khẩu sau trong mục <b>Tài khoản GV</b>.</p>
+   <div class="grid">${[1,2].map(i=>`<div class="card"><h2>Giáo viên ${i}${i===2?' <span class="hint">(không bắt buộc)</span>':''}</h2>
+     <label class="f">Họ tên hiển thị</label><input type="text" id="sName${i}" placeholder="${i===1?"VD: Cô Minh Ánh":"VD: Thầy/Cô phụ trách lớp…"}">
+     <label class="f">Tên đăng nhập <span class="hint">ít nhất 3 kí tự, không dấu</span></label><input type="text" id="sUser${i}" autocomplete="off">
+     <label class="f">Mật khẩu <span class="hint">ít nhất 6 kí tự</span></label><input type="password" id="sPw${i}" autocomplete="new-password">
+     <label class="f">Nhập lại mật khẩu</label><input type="password" id="sPw${i}b" autocomplete="new-password"></div>`).join("")}</div>
+   <p style="text-align:center"><button class="btn pri" id="sGo">Tạo tài khoản</button><br><span id="sMsg" class="small" style="color:var(--bad)"></span></p></div>`;
+  $("#sGo").onclick=async()=>{
+    const acc=[];for(const i of [1,2]){const u=$("#sUser"+i).value.trim(),p=$("#sPw"+i).value;if(!u&&!p&&i===2)continue;
+      if(p!==$("#sPw"+i+"b").value){$("#sMsg").textContent=`Mật khẩu nhập lại của Giáo viên ${i} chưa khớp.`;return}
+      if(!/^[a-zA-Z0-9._-]{3,}$/.test(u)){$("#sMsg").textContent=`Tên đăng nhập của Giáo viên ${i} cần ít nhất 3 kí tự, chỉ gồm chữ không dấu, số, dấu chấm hoặc gạch.`;return}
+      acc.push({username:u,password:p,name:$("#sName"+i).value.trim()})}
+    if(acc.length===2&&acc[0].username.toLowerCase()===acc[1].username.toLowerCase()){$("#sMsg").textContent="Hai giáo viên cần tên đăng nhập khác nhau.";return}
+    try{const r=await rpc("setup_teachers",{p_accounts:acc});if(r.error){$("#sMsg").textContent=ERR[r.error];return}toast(`Đã tạo ${r.created} tài khoản. Hãy đăng nhập.`);renderLogin()}catch(e){$("#sMsg").textContent=errText(e)}};
+}
+async function logout(){const a=auth();try{if(a)await rpc("logout",{p_token:a.token})}catch(e){}S.del(authKey());ST={view:"login"};renderLogin()}
+
+/* ========================== HỌC SINH ========================== */
+async function loadGroup(gid){const a=auth();ST.data=await rpc("get_group",{p_token:a.token,p_group:gid});}
+function currentWeekGuess(weeks){let n=1;WEEKS.forEach(w=>{const d=weekData(weeks,w.n);if(Object.keys(d.data).length>1||d.locked)n=w.n});const d=weekData(weeks,n);return d.locked&&n<WEEKS.length?n+1:n}
+
+function roleOf(g,m){return m===g.leader?"Nhóm trưởng":m===g.secretary?"Thư kí":"Thành viên"}
+async function renderStudent(){
+  const a=auth();
+  try{await loadGroup(a.group)}catch(e){toast(errText(e));if(String(e.message).includes("SESSION"))return logout();return}
+  const D=ST.data,g=D.group;
+  if(!ST.week)ST.week=currentWeekGuess(D.weeks);
+  if(!ST.tab)ST.tab="journal";
+  $("#root").innerHTML=`${flowBar()}${DEMO?`<div class="demo">Bản thử – dữ liệu chỉ lưu trong trình duyệt này</div>`:""}
+  <div class="app">
+    <aside>
+      <div class="sideart">${ART_HS}</div><div class="who">Nhật kí làm việc nhóm</div><div class="small" style="opacity:.8">Bài tập Thu thập và Biểu diễn dữ liệu</div><div class="small">${esc(D.me||"")}</div>
+      <div class="lbl">Nhóm của em</div>
+      <div class="gbtn on"><b>${esc(g.cls)} · Nhóm ${g.no}</b><span>${esc(g.topic||"Chưa có tên đề tài")}</span></div>
+      <div class="lbl">Thành viên</div>
+      ${g.members.map(m=>`<div class="memrow"><span>${esc(m)}${m===D.me?" <b>(em)</b>":""}</span>${m===g.leader?`<span class="pill warn">Nhóm trưởng</span>`:m===g.secretary?`<span class="pill acc">Thư kí</span>`:""}</div>`).join("")}
+      <div style="flex:1"></div><button class="btn sm" id="out">Đăng xuất</button>
+    </aside>
+    <main>
+      <div class="top"><div><div class="muted small">Luồng học sinh · ${esc(D.me||"")}</div><h1>${esc(g.cls)} · Nhóm ${g.no} · Giai đoạn ${ST.week}</h1></div>
+        <div class="acts"><span class="save" id="saveState"></span><button class="btn sm" id="reload">Làm mới</button></div></div>
+      ${D.me===g.secretary?"":`<div class="rolenote">Em là <b>${esc(roleOf(g,D.me))}</b>. Thư kí <b>${esc(g.secretary||"chưa có")}</b> ghi nhật kí và phân công công việc; em xem nhật kí, góp ý trực tiếp với thư kí và làm phần đánh giá chéo.${D.me===g.leader?` Nhóm trưởng đổi thư kí hoặc sửa thành viên ở tab <b>Nhóm của em</b>.`:""}</div>`}
+      ${infoCard(g,D.me===g.secretary)}
+      ${stageChips(D.weeks,["peer","team","docs"].includes(ST.tab))}
+      <div class="tabs">${[["journal","Nhật kí nhóm"],["peer","Đánh giá chéo (cả bài)"],["docs","Tài liệu nhóm"],["fb","Nhận xét của GV"],["team","Nhóm của em"],["hist","Lịch sử"]].map(([k,l])=>`<button data-tab="${k}" class="${ST.tab===k?"on":""}">${l}</button>`).join("")}</div>
+      <div id="pane"></div>
+    </main>
+  </div>`;
+  $("#out").onclick=logout;$("#reload").onclick=()=>renderStudent();
+  document.querySelectorAll(".weeks button").forEach(b=>b.onclick=()=>{ST.week=+b.dataset.w;renderStudent()});
+  document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{ST.tab=b.dataset.tab;renderStudent()});
+  bindInfo(D.me===g.secretary);
+  const wd=weekData(D.weeks,ST.week);
+  if($("#pctBig"))$("#pctBig").textContent=progress(wd.data)+"%";
+  if(ST.tab==="journal")renderJournal($("#pane"),wd,!wd.locked&&D.me===g.secretary,g);
+  if(ST.tab==="team")renderTeam($("#pane"));
+  if(ST.tab==="docs")renderDocs($("#pane"),false);
+  if(ST.tab==="peer")renderPeerStudent($("#pane"));
+  if(ST.tab==="fb")renderFeedbackRO($("#pane"),wd);
+  if(ST.tab==="hist")renderHistory($("#pane"));
+}
+function infoCard(g,editable){
+  const foc=(g.focus||[]).filter(k=>FOCUS[k]);
+  return `<div class="card herocard"><div class="hero"><div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="pill acc">${esc(g.id)}</span>${foc.map(k=>`<span class="pill warn">Trọng tâm: ${esc(FOCUS[k][0].split(" · ")[0])}</span>`).join("")}</div>
+    ${editable?`<label class="f" style="margin-top:0">Tên đề tài</label><input type="text" id="infTopic" value="${esc(g.topic)}" placeholder="VD: Bữa sáng của học sinh khối 7">
+      <label class="f">Câu hỏi điều tra / vấn đề</label><textarea id="infQ" placeholder="Câu hỏi điều tra và vì sao vấn đề quan trọng">${esc(g.question)}</textarea>`
+      :`<h2>${esc(g.topic||"Chưa có tên đề tài")}</h2><p class="small muted" style="white-space:pre-wrap">${esc(g.question||"")}</p>`}
+  </div><div class="heroart">${ART_HS}<div class="pct"><b id="pctBig">–</b><span class="small">tiến độ giai đoạn</span></div></div></div>
+  ${foc.length?`<details style="margin-top:10px"><summary class="small" style="cursor:pointer;color:var(--acc);font-weight:600">Gợi ý cho nhóm (từ khảo sát đầu vào)</summary><div class="grid2" style="margin-top:8px">${foc.map(k=>`<div class="small"><b>${esc(FOCUS[k][0])}</b><ul style="margin:4px 0;padding-left:18px">${FOCUS[k][1].map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div></details>`:""}
+  </div>`;
+}
+function bindInfo(student){
+  if(!student||!$("#infTopic"))return;
+  const a=auth();let h;
+  const go=()=>{clearTimeout(h);setSave("Đang lưu…");h=setTimeout(async()=>{try{await rpc("save_info",{p_token:a.token,p_topic:$("#infTopic").value,p_question:$("#infQ").value});setSave("Đã lưu "+fmtTime(Date.now()))}catch(e){setSave(errText(e))}},900)};
+  $("#infTopic").oninput=go;$("#infQ").oninput=go;
+}
+function setSave(t){const e=$("#saveState");if(e)e.textContent=t}
+
+/* ---------- Form nhật kí (HS sửa; GV xem) ---------- */
+function renderJournal(el,wd,editable,g){
+  const w=WEEKS.find(x=>x.n===wd.week),d=wd.data;
+  const dis=editable?"":"disabled";
+  const goals=(d.goals&&d.goals.length?d.goals:[{}]),tasks=(d.tasks&&d.tasks.length?d.tasks:[{}]);
+  const members=g.members||[];
+  el.innerHTML=`
+  <div class="card">
+    <div class="stage" style="--sc:${STAGE_COL[w.n]}"><span class="si">${ICON[w.n]}</span><div><small>Giai đoạn ${w.n} · ${esc(w.lesson)}</small><b>${esc(w.title)}</b><div class="small">${esc(w.goal)}</div></div></div>
+    ${wd.locked?`<p><span class="pill bad">🔒 Giai đoạn đã khoá</span> <span class="small muted">Chỉ xem. Nhờ GV mở khoá nếu cần bổ sung.</span></p>`:(!editable&&ST.view==="student"?`<p><span class="pill">👀 Chỉ xem</span> <span class="small muted">Thư kí ${esc(g.secretary||"")} ghi nhật kí này.</span></p>`:"")}
+    <div class="grid2">
+      <div><label class="f">Trạng thái giai đoạn</label><select data-k="status" ${dis}>${["Chưa bắt đầu","Đang thực hiện","Hoàn thành"].map(s=>`<option ${d.status===s?"selected":""}>${s}</option>`).join("")}</select></div>
+      <div><label class="f">Link sản phẩm / tệp dùng chung <span class="hint">(Excel, Forms, poster…)</span></label><input type="text" data-k="link" value="${esc(d.link||"")}" ${dis} placeholder="https://…"></div>
+    </div>
+    <label class="f">Mục tiêu của giai đoạn</label>
+    <div id="goals">${goals.map((x,i)=>`<div class="row g" data-i="${i}"><input type="text" class="g-text" value="${esc(x.text||"")}" placeholder="Mục tiêu" ${dis}><input type="text" class="g-expect" value="${esc(x.expect||"")}" placeholder="Kết quả dự kiến" ${dis}><select class="g-status" ${dis}>${["Chưa làm","Đang làm","Hoàn thành"].map(s=>`<option ${x.status===s?"selected":""}>${s}</option>`).join("")}</select>${editable?`<button class="x" data-del="goals" title="Xoá">✕</button>`:"<span></span>"}</div>`).join("")}</div>
+    ${editable?`<button class="btn sm" id="addGoal">+ Thêm mục tiêu</button>`:""}
+    <label class="f">Phân công</label>
+    <div id="tasks">${tasks.map((x,i)=>`<div class="row t" data-i="${i}"><input type="text" class="t-text" value="${esc(x.text||"")}" placeholder="Nhiệm vụ" ${dis}><select class="t-who" ${dis}><option value="">Người thực hiện</option>${members.map(m=>`<option ${x.who===m?"selected":""}>${esc(m)}</option>`).join("")}</select><select class="t-pct" ${dis}>${[0,25,50,75,100].map(p=>`<option value="${p}" ${+x.pct===p?"selected":""}>${p}%</option>`).join("")}</select><select class="t-status" ${dis}>${["Chưa làm","Đang làm","Hoàn thành"].map(s=>`<option ${x.status===s?"selected":""}>${s}</option>`).join("")}</select>${editable?`<button class="x" data-del="tasks" title="Xoá">✕</button>`:"<span></span>"}</div>`).join("")}</div>
+    ${editable?`<button class="btn sm" id="addTask">+ Thêm nhiệm vụ</button>`:""}
+  </div>
+  <div class="card"><h3>Câu hỏi của giai đoạn ${w.n}</h3>
+    ${w.prompts.map(([k,l,h])=>`<label class="f">${esc(l)} ${h?`<span class="hint">${esc(h)}</span>`:""}</label><textarea data-k="${k}" ${dis}>${esc(d[k]||"")}</textarea>`).join("")}
+  </div>
+  <div class="card"><h3>Ghi chép làm việc nhóm</h3>
+    <label class="f">Nội dung đã bàn</label><textarea data-k="discussed" ${dis}>${esc(d.discussed||"")}</textarea>
+    <label class="f">Quyết định và lí do <span class="hint">Quyết định dựa vào dữ liệu hoặc căn cứ nào?</span></label><textarea data-k="decisions" ${dis}>${esc(d.decisions||"")}</textarea>
+    <label class="f">Khó khăn, bất đồng và cách xử lí <span class="hint">Nêu ý kiến → hỏi căn cứ → thống nhất bằng bằng chứng</span></label><textarea data-k="difficulties" ${dis}>${esc(d.difficulties||"")}</textarea>
+  </div>
+  <div class="card"><h3>Checklist Thám tử dữ liệu</h3><div class="checks">
+    ${CHECKS.map(([k,l])=>`<label><input type="checkbox" value="${k}" class="chk" ${(d.checks||[]).includes(k)?"checked":""} ${dis}> ${esc(l)}</label>`).join("")}</div>
+    <label class="f">Nếu nhóm dùng AI: hỏi gì, chỗ nào có thể sai, kiểm chứng thế nào?</label><textarea data-k="ai" ${dis}>${esc(d.ai||"")}</textarea>
+    <label class="f">Nội dung cần GV hỗ trợ</label><textarea data-k="help" ${dis}>${esc(d.help||"")}</textarea>
+  </div>`;
+  const big=$("#pctBig");if(big)big.textContent=progress(d)+"%";
+  if(!editable)return;
+  const a=auth();const pend={};let h;
+  const flush=async()=>{const patch={...pend};for(const k in pend)delete pend[k];if(!Object.keys(patch).length)return;
+    try{await rpc("save_week",{p_token:a.token,p_week:wd.week,p_patch:patch});Object.assign(d,patch);setSave("Đã lưu "+fmtTime(Date.now()));if(big)big.textContent=progress(d)+"%";
+      const wb=document.querySelector(`.weeks button[data-w="${wd.week}"]`);if(wb){const pp=progress(d);const bar=wb.querySelector(".pb i");if(bar)bar.style.width=pp+"%";const sm=wb.querySelectorAll(".st-t small");if(sm.length>1)sm[sm.length-1].textContent=pp+"% hoàn thành";}}
+    catch(e){setSave(errText(e));toast(errText(e))}};
+  const queue=(k,v)=>{pend[k]=v;d[k]=v;setSave("Đang lưu…");clearTimeout(h);h=setTimeout(flush,1000)};
+  window.onbeforeunload=()=>{if(Object.keys(pend).length){flush();return "Đang lưu"}};
+  el.querySelectorAll("[data-k]").forEach(x=>{const ev=x.tagName==="SELECT"?"change":"input";x.addEventListener(ev,()=>queue(x.dataset.k,x.value))});
+  const readGoals=()=>[...el.querySelectorAll("#goals .row")].map(r=>({text:r.querySelector(".g-text").value,expect:r.querySelector(".g-expect").value,status:r.querySelector(".g-status").value}));
+  const readTasks=()=>[...el.querySelectorAll("#tasks .row")].map(r=>({text:r.querySelector(".t-text").value,who:r.querySelector(".t-who").value,pct:+r.querySelector(".t-pct").value,status:r.querySelector(".t-status").value}));
+  el.querySelector("#goals").addEventListener("input",()=>queue("goals",readGoals()));el.querySelector("#goals").addEventListener("change",()=>queue("goals",readGoals()));
+  el.querySelector("#tasks").addEventListener("input",()=>queue("tasks",readTasks()));el.querySelector("#tasks").addEventListener("change",()=>queue("tasks",readTasks()));
+  el.querySelectorAll(".chk").forEach(c=>c.onchange=()=>queue("checks",[...el.querySelectorAll(".chk:checked")].map(x=>x.value)));
+  const rerender=(k,list)=>{d[k]=list;queue(k,list);renderJournal(el,wd,editable,g)};
+  $("#addGoal").onclick=()=>rerender("goals",[...readGoals(),{}]);
+  $("#addTask").onclick=()=>rerender("tasks",[...readTasks(),{}]);
+  el.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const k=b.dataset.del,i=+b.closest(".row").dataset.i;const list=k==="goals"?readGoals():readTasks();list.splice(i,1);rerender(k,list)});
+}
+
+/* ---------- Đánh giá chéo ---------- */
+function peerSummaryHTML(P,showAvg){
+  if(!P)return "";
+  const pct=P.required?Math.round(P.done/P.required*100):0;
+  return `<div class="card" style="background:var(--acc2)"><div class="hero"><div><h2>Kết quả đánh giá chéo</h2>
+    <p class="small">Nhóm đã chấm <b>${P.done}/${P.required}</b> phiếu (mỗi bạn chấm tất cả các bạn còn lại, đủ 4 tiêu chí).</p>
+    <div style="height:8px;background:#fff;border-radius:6px;overflow:hidden;max-width:420px"><i style="display:block;height:100%;width:${pct}%;background:var(--acc)"></i></div>
+    ${showAvg?(P.complete&&P.avg!=null?`<table style="margin-top:10px;max-width:520px;background:#fff">${PEER.map(([k,l])=>`<tr><td>${l}</td><td class="num"><b>${Number(P.crit[k]).toFixed(2)}</b>/4</td></tr>`).join("")}</table>`
+      :`<p class="small" style="margin-top:10px">⏳ Điểm trung bình của em sẽ hiện khi <b>cả nhóm</b> đã đánh giá đầy đủ.</p>`):""}
+    </div>${showAvg?`<div class="pct"><b>${P.complete&&P.avg!=null?Number(P.avg).toFixed(2):"–"}</b><span class="small">điểm TB của em /4</span></div>`:""}</div></div>`;
+}
+function renderPeerStudent(el){
+  const D=ST.data,me=D.me,others=D.group.members.filter(m=>m!==me),a=auth();
+  const mine=e=>D.reviews.find(r=>r.week===0&&r.evaluatee===e)||{scores:{},comment:""};
+  el.innerHTML=`${peerSummaryHTML(D.peer,true)}
+  <div class="card"><h2>Đánh giá mức độ hợp tác nhóm và chất lượng công việc</h2>
+   <p class="small muted">Đánh giá cho cả bài tập (không theo từng giai đoạn). Chấm từng bạn từ 1 đến 4 ở mỗi tiêu chí và viết nhận xét có ví dụ cụ thể. Phiếu của em chỉ em và thầy cô xem được; các bạn chỉ thấy điểm trung bình.</p>
+   <table class="small" style="max-width:640px;margin-bottom:12px"><tr><th>Mức</th>${[1,2,3,4].map(v=>`<th>${v} · ${PEER_LV[v]}</th>`).join("")}</tr></table>
+   ${others.map(m=>{const r=mine(m);return `<div class="rv" data-m="${esc(m)}"><b>${esc(m)}</b> <span class="pill st2 ${PEER.every(([k])=>r.scores[k])?"ok":"warn"}">${PEER.every(([k])=>r.scores[k])?"Đã chấm đủ":"Chưa chấm đủ"}</span>
+     <div class="grid2" style="margin-top:6px">${PEER.map(([k,l,h])=>`<div><div class="small"><b>${l}</b><br><span class="muted">${h}</span></div><div class="sc" data-c="${k}">${[1,2,3,4].map(v=>`<button title="${PEER_LV[v]}" class="${r.scores[k]===v?"on":""}" data-v="${v}">${v}</button>`).join("")}</div></div>`).join("")}</div>
+     <label class="f">Nhận xét <span class="hint">Bạn làm tốt điều gì? Cần cải thiện điều gì?</span></label><textarea class="cm">${esc(r.comment)}</textarea>
+     <div class="small muted st"></div></div>`}).join("")||`<p class="muted">Nhóm chưa có thành viên khác.</p>`}
+  </div>`;
+  el.querySelectorAll(".rv").forEach(box=>{
+    const m=box.dataset.m;const r=mine(m);const sc={...r.scores};let h;
+    const save=()=>{clearTimeout(h);box.querySelector(".st").textContent="Đang lưu…";h=setTimeout(async()=>{try{await rpc("save_review",{p_token:a.token,p_week:0,p_evaluatee:m,p_scores:sc,p_comment:box.querySelector(".cm").value});box.querySelector(".st").textContent="Đã lưu";
+      const full=PEER.every(([k])=>sc[k]);const pl=box.querySelector(".st2");pl.className="pill st2 "+(full?"ok":"warn");pl.textContent=full?"Đã chấm đủ":"Chưa chấm đủ";
+      const old=D.reviews.find(x=>x.week===0&&x.evaluatee===m);if(old){old.scores={...sc}}else D.reviews.push({week:0,evaluator:me,evaluatee:m,scores:{...sc},comment:""});
+      if(full){try{const fresh=await rpc("get_group",{p_token:a.token,p_group:D.group.id});D.peer=fresh.peer;const c=el.querySelector(".card");c.outerHTML=peerSummaryHTML(D.peer,true)}catch(e){}}
+    }catch(e){box.querySelector(".st").textContent=errText(e)}},700)};
+    box.querySelectorAll(".sc").forEach(row=>row.querySelectorAll("button").forEach(b=>b.onclick=()=>{sc[row.dataset.c]=+b.dataset.v;row.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));save()}));
+    box.querySelector(".cm").oninput=save;
+  });
+}
+function renderTeam(el){
+  const D=ST.data,g=D.group,a=auth(),isL=D.me===g.leader;
+  el.innerHTML=`<div class="card"><h2>Nhóm của em</h2>
+   <table style="max-width:620px"><tr><th>Thành viên</th><th>Vai trò</th></tr>${g.members.map(m=>`<tr><td>${esc(m)}${m===D.me?" (em)":""}</td><td>${m===g.leader?`<span class="pill warn">Nhóm trưởng</span>`:m===g.secretary?`<span class="pill acc">Thư kí · ghi nhật kí</span>`:"Thành viên"}</td></tr>`).join("")}</table>
+   ${isL?`<h3 style="margin-top:18px">Quyền của nhóm trưởng</h3>
+     <label class="f">Chọn thư kí</label><div style="display:flex;gap:8px;max-width:520px"><select id="tmSec">${g.members.map(m=>`<option ${m===g.secretary?"selected":""}>${esc(m)}</option>`).join("")}</select><button class="btn pri" id="tmSecGo">Giao quyền thư kí</button></div>
+     <label class="f">Sửa danh sách thành viên <span class="hint">mỗi dòng một bạn</span></label><textarea id="tmMem" rows="5" style="max-width:520px">${esc(g.members.join("\n"))}</textarea>
+     <p><button class="btn" id="tmMemGo">Lưu thành viên</button> <span id="tmMsg" class="small"></span></p>`
+     :`<p class="small muted" style="margin-top:12px">Chỉ nhóm trưởng <b>${esc(g.leader||"")}</b> được đổi thư kí và sửa danh sách thành viên.</p>`}</div>`;
+  if(!isL)return;
+  const go=async(members,sec)=>{try{await rpc("leader_update",{p_token:a.token,p_members:members,p_secretary:sec});toast("Đã cập nhật nhóm");renderStudent()}catch(e){$("#tmMsg").textContent=errText(e)}};
+  $("#tmSecGo").onclick=()=>go(null,$("#tmSec").value);
+  $("#tmMemGo").onclick=()=>go($("#tmMem").value.split("\n").map(x=>x.trim()).filter(Boolean),null);
+}
+function linkKind(u){u=u.toLowerCase();return /docs\.google\.com\/spreadsheets|sharepoint.*\.xlsx|\/:x:\//.test(u)?["Bảng tính","#16a34a"]:/docs\.google\.com\/(document|presentation)|\/:w:\/|\/:p:\//.test(u)?["Tài liệu","#2563eb"]:/forms\.(gle|google|office|cloud\.microsoft)|docs\.google\.com\/forms|forms\.microsoft/.test(u)?["Phiếu khảo sát","#7c3aed"]:/canva\.com/.test(u)?["Canva","#0891b2"]:/drive\.google|onedrive|sharepoint|1drv\.ms/.test(u)?["Thư mục / tệp","#d97706"]:/youtu|\.(png|jpe?g|gif)$/.test(u)?["Ảnh / video","#e11d48"]:["Trang web","#64748b"]}
+function renderDocs(el,isT){
+  const D=ST.data,g=D.group,a=auth(),L=D.links||[];
+  const canDel=l=>isT||[l.added_by,g.leader,g.secretary].includes(D.me);
+  el.innerHTML=`<div class="card"><h2>Tài liệu nhóm</h2>
+   <p class="small muted">Nơi nhóm lưu link tới phiếu khảo sát, bảng số liệu, biểu đồ, bài trình bày… Cả nhóm và thầy cô cùng xem được. Hãy để chế độ chia sẻ của tệp là <b>“Bất kì ai có link đều xem được”</b> hoặc chia sẻ cho thầy cô.</p>
+   ${isT?"":`<div class="linkform"><div><label class="f">Tên tài liệu</label><input type="text" id="lkT" maxlength="200" placeholder="VD: Phiếu khảo sát giờ ngủ"></div>
+     <div><label class="f">Link <span class="hint">bắt đầu bằng https://</span></label><input type="text" inputmode="url" id="lkU" placeholder="https://..."></div>
+     <div style="grid-column:1/-1"><label class="f">Ghi chú <span class="hint">không bắt buộc</span></label><input type="text" id="lkN" maxlength="500" placeholder="VD: bản cuối, đã kiểm tra số liệu"></div>
+     <div style="grid-column:1/-1"><button class="btn pri" id="lkGo">Lưu link</button> <span id="lkMsg" class="small" style="color:var(--bad)"></span></div></div>`}
+   ${L.length?`<div class="links">${L.map(l=>{const [k,c]=linkKind(l.url);return `<div class="linkrow"><span class="lk-tag" style="--lc:${c}">${k}</span>
+     <div class="lk-main"><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.title)}</a>${l.note?`<div class="small">${esc(l.note)}</div>`:""}<div class="small muted">${esc(l.added_by||"")} · ${fmtTime(l.at)}</div></div>
+     ${canDel(l)?`<button class="btn sm" data-del="${l.id}">Xoá</button>`:""}</div>`}).join("")}</div>`:`<p class="muted" style="margin-top:14px">Nhóm chưa lưu tài liệu nào.</p>`}
+   ${isT?"":`<p class="small muted">Bạn thêm link, nhóm trưởng và thư kí được xoá link.</p>`}</div>`;
+  const re=()=>isT?renderTeacher():renderStudent();
+  el.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{try{await rpc("delete_link",{p_token:a.token,p_id:+b.dataset.del});toast("Đã xoá link");re()}catch(e){toast(errText(e))}});
+  if(isT)return;
+  $("#lkGo").onclick=async()=>{const u=$("#lkU").value.trim();$("#lkMsg").textContent="";
+    if(!/^https?:\/\/\S+$/i.test(u)){$("#lkMsg").textContent=ERR.BAD_URL;return}
+    try{await rpc("add_link",{p_token:a.token,p_title:$("#lkT").value,p_url:u,p_note:$("#lkN").value});toast("Đã lưu link");re()}catch(e){$("#lkMsg").textContent=errText(e)}};
+}
+function renderFeedbackRO(el,wd){
+  const t=wd.teacher||{};
+  el.innerHTML=`<div class="card"><h2>Nhận xét của giáo viên · Giai đoạn ${wd.week}</h2>${t.by?`<p class="small muted">Giáo viên: ${esc(t.by)}</p>`:""}
+   ${[["good","Điều nhóm làm tốt"],["improve","Việc cần cải thiện ở giai đoạn sau"],["next","Ưu tiên tiếp theo"]].map(([k,l])=>`<label class="f">${l}</label><div class="small" style="white-space:pre-wrap;background:#f8fafc;border-radius:8px;padding:10px">${esc(t[k]||"Chưa có nhận xét.")}</div>`).join("")}</div>`;
+}
+function renderHistory(el){
+  const H=ST.data.history.filter(h=>h.week===ST.week||h.week===0);
+  el.innerHTML=`<div class="card"><h2>Lịch sử giai đoạn ${ST.week}</h2><p class="small muted">Các mốc tự lưu (gộp theo 10 phút).</p>
+   ${H.length?`<table><tr><th>Thời gian</th><th>Người lưu</th><th>Mục</th></tr>${H.map(h=>`<tr><td>${fmtTime(h.at)}</td><td>${esc(h.actor)}</td><td>${esc(SECTION[h.section]||h.section)}</td></tr>`).join("")}</table>`:`<p class="muted">Giai đoạn này chưa có mốc lưu.</p>`}</div>`;
+}
+
+/* ========================== GIÁO VIÊN ========================== */
+async function renderTeacher(){
+  const a=auth();
+  ST.cls=ST.cls||S.get("tcls")||"7A1";ST.week=ST.week||1;ST.tab=ST.tab||"journal";
+  try{ST.classData=await rpc("teacher_class",{p_token:a.token,p_cls:ST.cls})}catch(e){toast(errText(e));if(String(e.message).includes("SESSION"))return logout();return}
+  if(ST.gid&&!ST.classData.find(g=>g.id===ST.gid))ST.gid=null;
+  if(ST.gid){try{await loadGroup(ST.gid)}catch(e){toast(errText(e))}}
+  const CD=ST.classData;
+  $("#root").innerHTML=`${flowBar()}${DEMO?`<div class="demo">Bản thử – dữ liệu chỉ lưu trong trình duyệt này</div>`:""}
+  <div class="app">
+    <aside>
+      <div class="sideart">${ART_GV}</div><div class="who">Nhật kí làm việc nhóm</div><div class="small" style="opacity:.8">Bài tập Thu thập và Biểu diễn dữ liệu</div><div class="small">${esc((a.name)||"Giáo viên")}</div>
+      <div class="lbl">Lớp</div><select id="tCls">${CLASSES.map(c=>`<option ${c===ST.cls?"selected":""}>${c}</option>`).join("")}</select>
+      <button class="gbtn ${!ST.gid?"on":""}" id="tBoard"><b>Tổng quan lớp ${esc(ST.cls)}</b><span>Tiến độ 8 nhóm theo giai đoạn</span></button>
+      <div class="lbl">Nhóm · giai đoạn ${ST.week}</div>
+      ${CD.map(g=>{const p=progress(weekData(g.weeks,ST.week).data);const help=(weekData(g.weeks,ST.week).data.help||"").trim();return `<button class="gbtn ${ST.gid===g.id?"on":""}" data-g="${esc(g.id)}"><b><span style="font-size:14px;opacity:1">Nhóm ${g.no}</span><span>${help?"🙋 ":""}${p}%</span></b><span>${esc(g.topic||"Chưa có tên đề tài")}</span><div class="bar"><i style="width:${p}%"></i></div></button>`}).join("")}
+      <div style="flex:1"></div><button class="btn sm" id="tAcc">Tài khoản GV</button><button class="btn sm" id="out">Đăng xuất</button>
+    </aside>
+    <main id="tMain"></main>
+  </div>`;
+  $("#out").onclick=logout;
+  $("#tCls").onchange=e=>{ST.cls=e.target.value;S.set("tcls",ST.cls);ST.gid=null;renderTeacher()};
+  $("#tBoard").onclick=()=>{ST.gid=null;ST.acc=false;renderTeacher()};
+  $("#tAcc").onclick=()=>{ST.acc=true;renderAccounts()};
+  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ST.gid=b.dataset.g;ST.acc=false;renderTeacher()});
+  ST.acc?renderAccounts():ST.gid?renderTeacherGroup():renderBoard();
+}
+function stageChips(list,hide){return `<div class="weeks steps" style="${hide?"display:none":""}">${WEEKS.map(w=>{const d=weekData(list,w.n);const p=list?progress(d.data):null;return `<button data-w="${w.n}" class="${w.n===ST.week?"on":""}" style="--sc:${STAGE_COL[w.n]}"><span class="si">${ICON[w.n]}</span><span class="st-t"><small>Giai đoạn ${w.n} · ${esc(w.lesson.split(" · ")[0])}${d.locked?" · 🔒":""}</small><b>${esc(w.title)}</b>${p!=null?`<i class="pb"><i style="width:${p}%"></i></i><small>${p}% hoàn thành</small>`:""}</span></button>`}).join("")}</div>`}
+function weekChips(list){return stageChips(list,false)}
+function bindWeekChips(){document.querySelectorAll(".weeks button").forEach(b=>b.onclick=()=>{ST.week=+b.dataset.w;renderTeacher()})}
+
+async function renderAccounts(){
+  const a=auth();let L=[];try{L=await rpc("teacher_accounts",{p_token:a.token})}catch(e){toast(errText(e))}
+  $("#tMain").innerHTML=`<div class="top"><div><div class="muted small">Luồng giáo viên</div><h1>Tài khoản giáo viên</h1></div></div>
+  <div class="grid2"><div class="card"><h2>Danh sách</h2><table><tr><th>Họ tên</th><th>Tên đăng nhập</th></tr>${L.map(t=>`<tr><td>${esc(t.name||"–")}</td><td>${esc(t.username)}</td></tr>`).join("")}</table></div>
+   <div class="card"><h2>Thêm giáo viên</h2><label class="f">Họ tên hiển thị</label><input type="text" id="aName"><label class="f">Tên đăng nhập</label><input type="text" id="aUser" autocomplete="off"><label class="f">Mật khẩu (ít nhất 6 kí tự)</label><input type="password" id="aPw" autocomplete="new-password"><p><button class="btn pri" id="aGo">Thêm</button> <span id="aMsg" class="small"></span></p></div>
+   <div class="card"><h2>Đổi mật khẩu của tôi</h2><label class="f">Mật khẩu hiện tại</label><input type="password" id="cOld"><label class="f">Mật khẩu mới</label><input type="password" id="cNew" autocomplete="new-password"><p><button class="btn pri" id="cGo">Đổi mật khẩu</button> <span id="cMsg" class="small"></span></p></div></div>`;
+  $("#aGo").onclick=async()=>{if(!/^[a-zA-Z0-9._-]{3,}$/.test($("#aUser").value.trim())){$("#aMsg").textContent="Tên đăng nhập: ít nhất 3 kí tự, không dấu.";return}
+    try{const r=await rpc("teacher_add",{p_token:a.token,p_username:$("#aUser").value,p_password:$("#aPw").value,p_name:$("#aName").value});if(r.error){$("#aMsg").textContent=ERR[r.error];return}toast("Đã thêm tài khoản");renderAccounts()}catch(e){$("#aMsg").textContent=errText(e)}};
+  $("#cGo").onclick=async()=>{try{const r=await rpc("teacher_change_password",{p_token:a.token,p_old:$("#cOld").value,p_new:$("#cNew").value});$("#cMsg").textContent=r.error?ERR[r.error]:"Đã đổi mật khẩu."}catch(e){$("#cMsg").textContent=errText(e)}};
+}
+function renderBoard(){
+  const CD=ST.classData,a=auth();
+  const allLocked=CD.every(g=>weekData(g.weeks,ST.week).locked);
+  $("#tMain").innerHTML=`<div class="top"><div><div class="muted small">Luồng giáo viên</div><h1>Tổng quan lớp ${esc(ST.cls)} · Giai đoạn ${ST.week}</h1></div>
+    <div class="acts"><button class="btn sm" id="lockAll">${allLocked?"🔓 Mở khoá giai đoạn cho cả lớp":"🔒 Khoá giai đoạn cho cả lớp"}</button><button class="btn sm" id="expCls">Xuất CSV lớp</button><button class="btn sm pri" id="expAll">Xuất CSV tất cả</button><button class="btn sm" id="rf">Làm mới</button></div></div>
+  ${weekChips(null)}
+  <div class="card"><h2>Tiến độ theo giai đoạn</h2><table class="board"><tr><th>Nhóm</th><th>Đề tài</th>${WEEKS.map(w=>`<th class="c">GĐ${w.n}</th>`).join("")}<th class="c">Đánh giá chéo</th></tr>
+   ${CD.map(g=>`<tr><td><a href="#" data-g2="${esc(g.id)}">Nhóm ${g.no}</a><div class="small muted">${g.members.length} HS</div>${g.setup_done?`<div class="small">Thư kí: ${esc(g.secretary||"–")}</div>`:`<span class="pill bad">Chưa thiết lập</span>`}</td><td class="small">${esc(g.topic||"–")}</td>${WEEKS.map(w=>{const d=weekData(g.weeks,w.n);const p=progress(d.data);const sc=RUBRIC.reduce((s,[k])=>s+(+((d.teacher||{}).scores||{})[k]||0),0);return `<td class="c small"><span class="pill ${p>=80?"ok":p>=40?"warn":p>0?"bad":""}">${d.locked?"🔒":""}${p}%</span>${sc?`<div class="muted">${sc}/16</div>`:""}</td>`}).join("")}<td class="c small">${(()=>{const n=g.members.length,req=n*(n-1),done=Math.min(+g.reviews||0,req);return `<span class="pill ${req&&done>=req?"ok":done?"warn":""}">${done}/${req}</span>`})()}</td></tr>`).join("")}
+  </table></div>
+  <div class="card"><h2>Nhóm cần hỗ trợ · giai đoạn ${ST.week}</h2>${(()=>{const L=CD.map(g=>({g,h:(weekData(g.weeks,ST.week).data.help||"").trim()})).filter(x=>x.h);return L.length?`<table><tr><th>Nhóm</th><th>Nội dung</th></tr>${L.map(x=>`<tr><td>Nhóm ${x.g.no}</td><td class="small" style="white-space:pre-wrap">${esc(x.h)}</td></tr>`).join("")}</table>`:`<p class="muted small">Chưa nhóm nào ghi cần hỗ trợ.</p>`})()}</div>`;
+  bindWeekChips();
+  document.querySelectorAll("[data-g2]").forEach(x=>x.onclick=e=>{e.preventDefault();ST.gid=x.dataset.g2;renderTeacher()});
+  $("#rf").onclick=()=>renderTeacher();
+  $("#lockAll").onclick=async()=>{try{await rpc("teacher_lock_week",{p_token:a.token,p_cls:ST.cls,p_week:ST.week,p_locked:!allLocked});toast(allLocked?"Đã mở khoá":"Đã khoá giai đoạn "+ST.week);renderTeacher()}catch(e){toast(errText(e))}};
+  $("#expCls").onclick=()=>exportCSV(ST.cls);$("#expAll").onclick=()=>exportCSV(null);
+}
+
+function renderTeacherGroup(){
+  const D=ST.data,g=D.group,wd=weekData(D.weeks,ST.week),a=auth();
+  const t=wd.teacher||{};const sc=t.scores||{};const total=RUBRIC.reduce((s,[k])=>s+(+sc[k]||0),0);
+  $("#tMain").innerHTML=`<div class="top"><div><div class="muted small">Luồng giáo viên</div><h1>${esc(g.cls)} · Nhóm ${g.no} · Giai đoạn ${ST.week}</h1>
+     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><span class="pill ${wd.locked?"bad":"ok"}">${wd.locked?"🔒 Giai đoạn đã khoá":"Đang mở"}</span><span class="pill">Điểm ${total}/16</span><span class="pill acc">Mã nhóm: ${esc(g.pin||"")}</span>${g.setup_done?`<span class="pill warn">Nhóm trưởng: ${esc(g.leader||"–")}</span><span class="pill">Thư kí: ${esc(g.secretary||"–")}</span>`:`<span class="pill bad">HS chưa thiết lập nhóm</span>`}</div></div>
+    <div class="acts"><button class="btn sm" id="lk">${wd.locked?"🔓 Mở khoá giai đoạn":"🔒 Khoá giai đoạn"}</button><button class="btn sm" id="expG">Xuất CSV nhóm</button><button class="btn sm" id="rf">Làm mới</button></div></div>
+  ${infoCard(g,false)}
+  ${weekChips(D.weeks)}
+  <div class="tabs">${[["journal","Nhật kí nhóm"],["peer","Đánh giá chéo (cả bài)"],["docs","Tài liệu nhóm"],["score","Chấm điểm"],["fb","Nhận xét của GV"],["hist","Lịch sử"],["manage","Quản lí nhóm"]].map(([k,l])=>`<button data-tab="${k}" class="${ST.tab===k?"on":""}">${l}</button>`).join("")}</div>
+  <div id="pane"></div>`;
+  bindWeekChips();
+  document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{ST.tab=b.dataset.tab;renderTeacherGroup()});
+  $("#rf").onclick=()=>renderTeacher();
+  $("#lk").onclick=async()=>{try{await rpc("teacher_save",{p_token:a.token,p_group:g.id,p_week:ST.week,p_teacher:{},p_locked:!wd.locked});renderTeacher()}catch(e){toast(errText(e))}};
+  $("#expG").onclick=()=>exportCSV(ST.cls,g.id);
+  const el=$("#pane");
+  if(ST.tab==="journal")renderJournal(el,wd,false,g);
+  if(ST.tab==="peer")renderPeerTeacher(el);
+  if(ST.tab==="score")renderScore(el,wd);
+  if(ST.tab==="fb")renderFeedbackT(el,wd);
+  if(ST.tab==="hist")renderHistory(el);
+  if(ST.tab==="docs")renderDocs(el,true);
+  if(ST.tab==="manage")renderManage(el,g);
+  const big=$("#pctBig");if(big)big.textContent=progress(wd.data)+"%";
+}
+function renderPeerTeacher(el){
+  const D=ST.data,M=D.group.members;const R=D.reviews.filter(r=>r.week===0);
+  const avgOf=r=>{const v=PEER.map(([k])=>r.scores[k]).filter(Boolean);return v.length===4?v.reduce((a,b)=>a+b,0)/4:null};
+  el.innerHTML=`${peerSummaryHTML(D.peer,false)}<div class="card"><h2>Tổng hợp đánh giá chéo (cả bài)</h2><p class="small muted">GV luôn xem được điểm. Học sinh chỉ thấy điểm trung bình của mình khi cả nhóm đã chấm đủ.</p>
+   <table><tr><th>Thành viên</th>${PEER.map(([k,l])=>`<th class="num">${l}</th>`).join("")}<th class="num">TB</th><th>Phiếu nhận</th><th>Đã chấm bạn</th></tr>
+   ${M.map(m=>{const L=R.filter(r=>r.evaluatee===m&&r.evaluator!==m&&avgOf(r)!=null);const c=k=>L.length?(L.reduce((s,r)=>s+r.scores[k],0)/L.length).toFixed(2):"–";const got=L.map(avgOf);const gave=R.filter(r=>r.evaluator===m&&avgOf(r)!=null).length;
+     return `<tr><td>${esc(m)}</td>${PEER.map(([k])=>`<td class="num">${c(k)}</td>`).join("")}<td class="num"><b>${got.length?(got.reduce((a,b)=>a+b,0)/got.length).toFixed(2):"–"}</b></td><td>${got.length}/${M.length-1}</td><td>${gave}/${M.length-1}</td></tr>`}).join("")}</table></div>
+   <div class="card"><h2>Chi tiết phiếu</h2>${M.map(m=>{const L=R.filter(r=>r.evaluatee===m);return `<h3 style="margin-top:12px">${esc(m)}</h3>${L.length?L.map(r=>`<div class="rv small"><b>Người chấm: ${esc(r.evaluator)}</b> · ${PEER.map(([k,l])=>`${l} ${r.scores[k]||"–"}`).join(" · ")}<div style="white-space:pre-wrap;margin-top:4px">${esc(r.comment||"")}</div></div>`).join(""):`<p class="muted small">Chưa có phiếu.</p>`}`}).join("")}</div>`;
+}
+function renderScore(el,wd){
+  const a=auth(),g=ST.data.group;const sc={...((wd.teacher||{}).scores||{})};
+  const tot=()=>RUBRIC.reduce((s,[k])=>s+(+sc[k]||0),0);
+  el.innerHTML=`<div class="card"><h2>Chấm điểm nhật kí giai đoạn ${wd.week}</h2><p class="small muted">Chọn một mức 1–4 cho từng tiêu chí. Tối đa 16 điểm, tự lưu. HS không thấy điểm.</p>
+   <p><span class="pill acc" id="tot">${tot()}/16</span></p>
+   ${RUBRIC.map(([k,l,lv],i)=>`<div style="margin:14px 0"><b>${i+1}. ${esc(l)}</b><div class="lv" data-r="${k}" style="margin-top:6px">${[4,3,2,1].map(v=>`<button data-v="${v}" class="${+sc[k]===v?"on":""}"><b>${v} · ${LEVEL_NAME[v]}</b><br><span class="muted">${esc(lv[v-1])}</span></button>`).join("")}</div></div>`).join("")}
+   <span class="save" id="ss"></span></div>`;
+  el.querySelectorAll(".lv").forEach(row=>row.querySelectorAll("button").forEach(b=>b.onclick=async()=>{sc[row.dataset.r]=+b.dataset.v;row.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));$("#tot").textContent=tot()+"/16";
+    try{await rpc("teacher_save",{p_token:a.token,p_group:g.id,p_week:wd.week,p_teacher:{scores:sc},p_locked:null});$("#ss").textContent="Đã lưu";const w=ST.data.weeks.find(x=>x.week===wd.week);if(w)w.teacher={...w.teacher,scores:sc};else ST.data.weeks.push({week:wd.week,data:{},teacher:{scores:sc},locked:false})}catch(e){toast(errText(e))}}));
+}
+function renderFeedbackT(el,wd){
+  const a=auth(),g=ST.data.group,t=wd.teacher||{};
+  el.innerHTML=`<div class="card"><h2>Nhận xét của giáo viên · Giai đoạn ${wd.week}</h2><p class="small muted">Ba nội dung này hiển thị cho học sinh. Tự lưu.</p>
+   ${[["good","Điều nhóm làm tốt"],["improve","Việc cần cải thiện ở giai đoạn sau"],["next","Ưu tiên tiếp theo"]].map(([k,l])=>`<label class="f">${l}</label><textarea data-k="${k}">${esc(t[k]||"")}</textarea>`).join("")}<span class="save" id="ss"></span></div>`;
+  let h;const p={};
+  el.querySelectorAll("textarea").forEach(x=>x.oninput=()=>{p[x.dataset.k]=x.value;$("#ss").textContent="Đang lưu…";clearTimeout(h);h=setTimeout(async()=>{try{await rpc("teacher_save",{p_token:a.token,p_group:g.id,p_week:wd.week,p_teacher:{...p},p_locked:null});$("#ss").textContent="Đã lưu"}catch(e){toast(errText(e))}},800)});
+}
+function renderManage(el,g){
+  const a=auth();
+  el.innerHTML=`<div class="card"><h2>Quản lí nhóm ${esc(g.id)}</h2>
+   <label class="f">Thành viên <span class="hint">Mỗi dòng một học sinh. Đổi tên sẽ làm mất liên kết với phiếu đánh giá cũ.</span></label><textarea id="mMem" rows="6">${esc(g.members.join("\n"))}</textarea>
+   <label class="f">Tên đề tài</label><input type="text" id="mTopic" value="${esc(g.topic)}">
+   <label class="f">Câu hỏi điều tra</label><textarea id="mQ">${esc(g.question)}</textarea>
+   <div class="grid2"><div><label class="f">Nhóm trưởng</label><select id="mLead"><option value="">–</option>${g.members.map(m=>`<option ${m===g.leader?"selected":""}>${esc(m)}</option>`).join("")}</select></div>
+   <div><label class="f">Thư kí</label><select id="mSec"><option value="">–</option>${g.members.map(m=>`<option ${m===g.secretary?"selected":""}>${esc(m)}</option>`).join("")}</select></div></div>
+   <label class="checks" style="display:flex;gap:8px;margin-top:10px"><input type="checkbox" id="mReset"> Cho HS thiết lập lại nhóm ở lần đăng nhập tới</label>
+   <label class="f">Mã nhóm (để HS đăng nhập)</label><input type="text" id="mPin" value="${esc(g.pin||"")}" style="max-width:200px">
+   <p><button class="btn pri" id="mSave">Lưu thay đổi</button></p></div>`;
+  $("#mSave").onclick=async()=>{const members=$("#mMem").value.split("\n").map(s=>s.trim()).filter(Boolean);
+    try{await rpc("teacher_update_group",{p_token:a.token,p_group:g.id,p_fields:{members,topic:$("#mTopic").value,question:$("#mQ").value,pin:$("#mPin").value.trim().toUpperCase(),leader:$("#mLead").value,secretary:$("#mSec").value,...($("#mReset").checked?{setup_done:false}:(g.setup_done?{}:{setup_done:!!($("#mLead").value&&$("#mSec").value)}))}});toast("Đã lưu");renderTeacher()}catch(e){toast(errText(e))}};
+}
+
+/* ---------- Xuất CSV ---------- */
+async function exportCSV(cls,gid){
+  const a=auth();let X;try{X=await rpc("teacher_export",{p_token:a.token})}catch(e){return toast(errText(e))}
+  const G=X.groups.filter(g=>(!cls||g.cls===cls)&&(!gid||g.id===gid));const ids=new Set(G.map(g=>g.id));
+  const flat=v=>Array.isArray(v)?v.map(x=>typeof x==="object"?Object.values(x).filter(Boolean).join(" | "):x).join(" ; "):(v??"");
+  const keys=["status","link",...WEEKS.flatMap(w=>w.prompts.map(p=>p[0])).filter((v,i,a)=>a.indexOf(v)===i),"goals","tasks","discussed","decisions","difficulties","checks","ai","help"];
+  const head=["Lớp","Nhóm","Đề tài","Câu hỏi","Giai đoạn","Khoá","Tiến độ %",...keys.map(k=>SECTION[k]||k),...RUBRIC.map(r=>"GV: "+r[1]),"Tổng /16","GV: làm tốt","GV: cần cải thiện","GV: ưu tiên"];
+  const rows=[head];
+  G.forEach(g=>WEEKS.forEach(w=>{const wk=X.weeks.find(x=>x.group_id===g.id&&x.week===w.n);if(!wk)return;const d={...wk.data,__w:w.n},t=wk.teacher||{},sc=t.scores||{};
+    rows.push([g.cls,g.no,g.topic,g.question,w.n,wk.locked?"x":"",progress(d),...keys.map(k=>flat(d[k])),...RUBRIC.map(r=>sc[r[0]]||""),RUBRIC.reduce((s,r)=>s+(+sc[r[0]]||0),0),t.good||"",t.improve||"",t.next||""])}));
+  const rrows=[["Lớp","Nhóm","Giai đoạn (0 = cả bài)","Người chấm","Người được chấm",...PEER.map(p=>p[1]),"Nhận xét"]];
+  X.reviews.filter(r=>ids.has(r.group_id)).forEach(r=>{const g=G.find(x=>x.id===r.group_id);rrows.push([g.cls,g.no,r.week,r.evaluator,r.evaluatee,...PEER.map(p=>(r.scores||{})[p[0]]||""),r.comment||""])});
+  const csv=R=>"﻿"+R.map(r=>r.map(x=>`"${String(x??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  const dl=(name,txt)=>{const el=document.createElement("a");el.href=URL.createObjectURL(new Blob([txt],{type:"text/csv"}));el.download=name;document.body.appendChild(el);el.click();el.remove()};
+  const lrows=[["Lớp","Nhóm","Tên tài liệu","Link","Ghi chú","Người thêm","Thời gian"]];
+  (X.links||[]).filter(l=>ids.has(l.group_id)).forEach(l=>{const g=G.find(x=>x.id===l.group_id);lrows.push([g.cls,g.no,l.title,l.url,l.note||"",l.added_by||"",fmtTime(l.at)])});
+  const tag=gid||cls||"tat-ca";dl(`nhat-ki-${tag}.csv`,csv(rows));setTimeout(()=>dl(`danh-gia-cheo-${tag}.csv`,csv(rrows)),400);if(lrows.length>1)setTimeout(()=>dl(`tai-lieu-nhom-${tag}.csv`,csv(lrows)),800);
+}
+
+/* ---------- Khởi động ---------- */
+function start(){const f=flow();document.body.className=f?"flow-"+f:"";const a=f?auth():null;ST={view:a?a.role:"login"};
+  if(!a)return renderLogin();
+  if(f==="gv"&&a.role==="teacher")return renderTeacher();
+  if(f==="hs"&&a.role==="student")return renderStudent();
+  return renderLogin();}
+window.addEventListener("hashchange",start);
+start();
+</script>
+</body>
+</html>
